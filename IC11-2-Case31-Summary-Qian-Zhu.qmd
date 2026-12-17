@@ -1,0 +1,848 @@
+---
+title: "Case 31 - Summary of Data Analysis"
+subtitle: "R1, R2, R5 & R6 | Employees Federal Credit Union"
+author: "Qian Zhu"
+date: "December 10, 2026"
+format:
+  revealjs:
+    theme: simple
+    slide-number: true
+    embed-resources: true
+    width: 1280
+    height: 720
+execute:
+  echo: false
+  warning: false
+  message: false
+editor: source
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+library(tidyverse)
+library(haven)
+library(labelled)
+library(psych)
+library(gt)
+
+data <- read_sav("Case31_QZ_cleaned.sav")
+
+theme_set(theme_minimal(base_size = 16))
+```
+
+## Research Background
+
+Employees Federal Credit Union (EFCU) seeks to better understand its members' financial needs, service awareness, and perceptions of operational effectiveness.
+
+**Research Objectives**
+
+- R1: Understand why members join the credit union.
+- R2: Explore why members borrow from other financial institutions.
+- R5: Evaluate members' awareness of financial services.
+- R6: Assess members' perceptions of operational effectiveness.
+
+## Sample Overview
+
+```{r}
+#| label: tbl-sample
+#| tbl-cap: "Overview of the cleaned dataset"
+
+tibble(
+  Metric = c("Survey Respondents", "Variables"),
+  Value = c(nrow(data), ncol(data))
+) |>
+  gt()
+```
+
+The analysis uses the cleaned dataset prepared in IC10-2-1.
+
+## R1: Reasons for Joining the Credit Union
+
+### Descriptive Statistics – Savings Interest Rates
+
+```{r}
+#| label: tbl-r1-descriptive
+#| tbl-cap: "Descriptive statistics for perceived savings rates"
+
+data |>
+  summarise(
+    N = sum(!is.na(q7r)),
+    Mean = mean(q7r, na.rm = TRUE),
+    Median = median(q7r, na.rm = TRUE),
+    SD = sd(q7r, na.rm = TRUE)
+  ) |>
+  gt() |>
+  fmt_number(columns = c(Mean, Median, SD), decimals = 2)
+```
+
+## R1: Distribution of Savings Rate Perceptions
+
+```{r}
+#| label: fig-r1-distribution
+#| fig-cap: "Members' perceptions of savings interest rates"
+#| fig-width: 9
+#| fig-height: 4
+
+data |>
+  filter(!is.na(q7r)) |>
+  count(Rating = haven::as_factor(q7r)) |>
+  mutate(Percentage = n / sum(n) * 100) |>
+  ggplot(aes(x = Rating, y = Percentage)) +
+  geom_col(fill = "#527A91", width = 0.65) +
+  geom_text(
+    aes(label = paste0(round(Percentage, 1), "%")),
+    vjust = -0.5,
+    size = 5
+  ) +
+  scale_y_continuous(limits = c(0, 85)) +
+  labs(
+    x = "Perceived Savings Rates",
+    y = "Percentage of Respondents"
+  ) +
+  theme_minimal(base_size = 16)
+```
+## R1: One-Sample t-test
+
+The midpoint of 3 represents an average perception of savings interest rates.
+
+```{r}
+#| label: r1-t-test
+
+r1_test <- t.test(
+  as.numeric(data$q7r),
+  mu = 3,
+  alternative = "two.sided"
+)
+
+r1_test
+```
+## R1: Findings and Managerial Implications
+
+### Key Findings
+
+- Members generally perceive the credit union's savings interest rates as average (M = 3.07).
+- Approximately 70.3% of respondents rated the savings rates as average.
+- The perceived savings rate is not significantly different from the midpoint of 3 (t(117) = 1.30, p = .196).
+
+### Managerial Implications
+
+Savings interest rates do not appear to be a strong perceived competitive advantage. EFCU may benefit from emphasizing other membership benefits, such as personalized service, convenience, and financial products.
+
+However, savings rate perceptions alone cannot establish why members originally joined the credit union, because the direct membership motivation question is unavailable in the dataset.
+## R2: Borrowing from Other Financial Institutions
+
+### Descriptive Statistics
+
+```{r}
+#| label: tbl-r2-descriptive
+#| tbl-cap: "Members' perceptions of borrowing rates"
+
+tibble(
+  Measure = c(
+    "Perceived Borrowing Rates",
+    "Competitive Loan Rates"
+  ),
+  N = c(
+    sum(!is.na(data$q8r)),
+    sum(!is.na(data$q30))
+  ),
+  Mean = c(
+    mean(data$q8r, na.rm = TRUE),
+    mean(data$q30, na.rm = TRUE)
+  ),
+  Median = c(
+    median(data$q8r, na.rm = TRUE),
+    median(data$q30, na.rm = TRUE)
+  ),
+  SD = c(
+    sd(data$q8r, na.rm = TRUE),
+    sd(data$q30, na.rm = TRUE)
+  )
+) |>
+  gt() |>
+  fmt_number(
+    columns = c(Mean, Median, SD),
+    decimals = 2
+  )
+```
+
+## R2: Perceptions of Borrowing Rates
+
+```{r}
+#| label: fig-r2-borrowing
+#| fig-cap: "Perceived borrowing interest rates"
+#| fig-width: 9
+#| fig-height: 4
+
+data |>
+  filter(!is.na(q8r)) |>
+  count(Rating = haven::as_factor(q8r)) |>
+  mutate(Percentage = n / sum(n) * 100) |>
+  ggplot(aes(x = Rating, y = Percentage)) +
+  geom_col(fill = "#527A91", width = 0.65) +
+  geom_text(
+    aes(label = paste0(round(Percentage, 1), "%")),
+    vjust = -0.5,
+    size = 5
+  ) +
+  scale_y_continuous(limits = c(0, 75)) +
+  labs(
+    x = "Perceived Borrowing Rates",
+    y = "Percentage of Respondents"
+  ) +
+  theme_minimal(base_size = 16)
+```
+
+## R2: Perceived Competitiveness of Loan Rates
+
+```{r}
+#| label: fig-r2-competitive
+#| fig-cap: "Agreement that EFCU offers lower loan rates"
+#| fig-width: 9
+#| fig-height: 4
+
+data |>
+  filter(!is.na(q30)) |>
+  count(Rating = haven::as_factor(q30)) |>
+  mutate(Percentage = n / sum(n) * 100) |>
+  ggplot(aes(x = Rating, y = Percentage)) +
+  geom_col(fill = "#C49A6C", width = 0.65) +
+  geom_text(
+    aes(label = paste0(round(Percentage, 1), "%")),
+    vjust = -0.5,
+    size = 5
+  ) +
+  scale_y_continuous(
+    expand = expansion(mult = c(0, 0.15))
+  ) +
+  labs(
+    x = "Agreement Level",
+    y = "Percentage of Respondents"
+  ) +
+  theme_minimal(base_size = 16) +
+  theme(
+    axis.text.x = element_text(
+      angle = 15,
+      hjust = 1
+    )
+  )
+```
+
+## R2: One-Sample t-tests
+
+```{r}
+#| label: r2-t-tests
+
+r2_q8_test <- t.test(
+  as.numeric(data$q8r),
+  mu = 3
+)
+
+r2_q30_test <- t.test(
+  as.numeric(data$q30),
+  mu = 3
+)
+
+r2_q8_test
+r2_q30_test
+```
+## R2: Findings and Managerial Implications
+
+### Key Findings
+
+- Members perceive borrowing interest rates as slightly above average (M = 3.14), although the difference is not statistically significant (t(106) = 1.91, p = .058).
+- Members are generally neutral about whether EFCU offers lower loan rates than competitors (M = 3.06, t(127) = 0.82, p = .416).
+- The findings suggest that EFCU does not have a clearly perceived competitive advantage in borrowing rates.
+
+### Managerial Implications
+
+EFCU should benchmark its borrowing rates against competing financial institutions and communicate its loan benefits more effectively.
+
+Competitive pricing, transparent loan terms, and convenient application procedures may help improve member retention.
+
+However, these findings provide indirect evidence rather than establishing the actual reasons members borrow from other financial institutions.
+
+## R5: Awareness of Financial Services
+
+```{r}
+#| label: r5-prepare
+
+service_names <- c(
+  q13 = "Regular Share Account",
+  q14 = "Special Subaccounts",
+  q15 = "Christmas Club Account",
+  q16 = "IRA",
+  q17 = "Master Credit Card",
+  q18 = "Signature Loans",
+  q19 = "New Car Loans",
+  q20 = "Late Model Car Loans",
+  q21 = "Older Model Car Loans",
+  q22 = "Household Goods Loans",
+  q23 = "Recreational Loans",
+  q24 = "Share Collateralized Loans",
+  q25 = "IRA Loans",
+  q26 = "Line of Credit Loans"
+)
+
+awareness_data <- data |>
+  select(q13:q26) |>
+  mutate(across(everything(), as.numeric)) |>
+  pivot_longer(
+    everything(),
+    names_to = "Variable",
+    values_to = "Response"
+  ) |>
+  filter(!is.na(Response)) |>
+  mutate(
+    Service = unname(service_names[Variable]),
+    Category = factor(
+      Response,
+      levels = c(1, 2, 3),
+      labels = c(
+        "Aware and Used",
+        "Aware but Not Used",
+        "Unaware"
+      )
+    )
+  )
+
+awareness_summary <- awareness_data |>
+  group_by(Service) |>
+  summarise(
+    N = n(),
+    Usage = mean(Response == 1),
+    Awareness = mean(Response %in% c(1, 2)),
+    Unaware = mean(Response == 3),
+    .groups = "drop"
+  ) |>
+  arrange(desc(Awareness))
+```
+This analysis examines members' awareness and usage of 14 financial products and services offered by EFCU.
+
+- Awareness: Members who know about the service.
+- Usage: Members who know about and have used the service.
+- Unawareness: Members who do not know about the service.
+
+## R5: Service Awareness and Usage Rates
+
+```{r}
+#| label: tbl-r5-awareness
+#| tbl-cap: "Awareness and usage rates by financial service"
+
+awareness_summary |>
+  gt() |>
+  fmt_percent(
+    columns = c(Usage, Awareness, Unaware),
+    decimals = 1
+  ) |>
+  tab_options(
+    table.font.size = px(17),
+    data_row.padding = px(3)
+  )
+```
+## R5: Service Awareness Distribution
+
+```{r}
+#| label: fig-r5-awareness
+#| fig-cap: "Member awareness and usage across financial services"
+#| fig-width: 11
+#| fig-height: 5.5
+
+awareness_data |>
+  count(Service, Category) |>
+  group_by(Service) |>
+  mutate(Percentage = n / sum(n)) |>
+  ungroup() |>
+  mutate(
+    Service = factor(
+      Service,
+      levels = rev(awareness_summary$Service)
+    )
+  ) |>
+  ggplot(
+    aes(
+      x = Service,
+      y = Percentage,
+      fill = Category
+    )
+  ) +
+  geom_col(width = 0.75) +
+  coord_flip() +
+  scale_y_continuous(
+    labels = scales::label_percent()
+  ) +
+  scale_fill_manual(
+    values = c(
+      "Aware and Used" = "#527A91",
+      "Aware but Not Used" = "#D4C2A8",
+      "Unaware" = "#B86B60"
+    )
+  ) +
+  labs(
+    x = NULL,
+    y = "Percentage of Respondents",
+    fill = NULL
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(
+    legend.position = "bottom",
+    panel.grid.major.y = element_blank()
+  )
+```
+## R5: Key Findings
+
+### Service Awareness
+
+- Line of credit loans have the highest awareness rate (100%).
+- New car loans and signature loans both have high awareness rates (96.1%).
+- Regular share accounts have the lowest awareness rate (35.2%), followed by IRA loans (39.1%).
+
+### Service Usage
+
+- Master credit cards have the highest usage rate (43.8%).
+- Share collateralized loans have the lowest usage rate (1.6%).
+- High awareness does not necessarily translate into high usage.
+
+## R5: Managerial Implications
+
+### Improve Service Awareness
+
+EFCU should strengthen educational and promotional efforts for regular share accounts, IRA loans, and share collateralized loans.
+
+### Convert Awareness into Usage
+
+Signature loans and late model car loans demonstrate high awareness but relatively low usage, suggesting opportunities to improve product adoption.
+
+EFCU should investigate potential barriers such as pricing, eligibility requirements, application procedures, and member needs before developing targeted marketing campaigns.
+
+## R6: Operational Effectiveness
+
+**Research Question:** What are the members' attitudes and beliefs about how effectively the credit union is operated?
+
+The analysis focuses on three areas:
+
+- Statement communication and accuracy
+- Operational performance and service quality
+- Overall member evaluation
+
+Descriptive statistics and inferential tests are used to identify operational strengths and opportunities for improvement.
+
+## R6: Statement Frequency and Communication
+
+```{r}
+#| label: tbl-r6-categorical
+#| tbl-cap: "Members' evaluations of statement communication"
+
+categorical_summary <- tibble(
+  Measure = c(
+    "Statement Frequency: About Right",
+    "Statements Are Understandable",
+    "Accounts Are Confidential"
+  ),
+  Valid_N = c(
+    sum(!is.na(data$q9)),
+    sum(!is.na(data$q11)),
+    sum(!is.na(data$q12))
+  ),
+  Positive = c(
+    sum(data$q9 == 3, na.rm = TRUE),
+    sum(data$q11 == 1, na.rm = TRUE),
+    sum(data$q12 == 1, na.rm = TRUE)
+  )
+) |>
+  mutate(
+    Percentage = Positive / Valid_N
+  )
+
+categorical_summary |>
+  gt() |>
+  fmt_percent(
+    columns = Percentage,
+    decimals = 1
+  ) |>
+  tab_options(
+    table.font.size = px(22)
+  )
+```
+
+## R6: Communication Performance
+
+```{r}
+#| label: fig-r6-communication
+#| fig-cap: "Percentage of positive responses for statement communication"
+#| fig-width: 10
+#| fig-height: 4.5
+
+categorical_summary |>
+  ggplot(
+    aes(
+      x = reorder(Measure, Percentage),
+      y = Percentage
+    )
+  ) +
+  geom_col(
+    fill = "#527A91",
+    width = 0.6
+  ) +
+  geom_text(
+    aes(label = scales::percent(
+      Percentage, accuracy = 0.1
+    )),
+    hjust = -0.1,
+    size = 5
+  ) +
+  coord_flip() +
+  scale_y_continuous(
+    labels = scales::label_percent(),
+    breaks = seq(0, 1, 0.25),
+    limits = c(0, 1.12)
+  ) +
+  labs(
+    x = NULL,
+    y = "Positive Response Rate"
+  ) +
+  theme_minimal(base_size = 16)
+```
+
+## R6: Chi-Square Goodness-of-Fit Tests
+
+The positive response rates are compared with a 50% reference benchmark.
+
+```{r}
+#| label: tbl-r6-chi-square
+#| tbl-cap: "Positive responses compared with a 50% benchmark"
+
+categorical_summary <- categorical_summary |>
+  mutate(
+    Chi_Square = map2_dbl(
+      Positive, Valid_N,
+      \(x, n) {
+        unname(chisq.test(
+          c(x, n - x),
+          p = c(0.5, 0.5)
+        )$statistic)
+      }
+    ),
+    P_Value = map2_dbl(
+      Positive, Valid_N,
+      \(x, n) {
+        chisq.test(
+          c(x, n - x),
+          p = c(0.5, 0.5)
+        )$p.value
+      }
+    )
+  )
+
+categorical_summary |>
+  mutate(
+    P_Value = if_else(
+      P_Value < 0.001,
+      "< .001",
+      sprintf("%.3f", P_Value)
+    )
+  ) |>
+  gt() |>
+  fmt_percent(
+    columns = Percentage,
+    decimals = 1
+  ) |>
+  fmt_number(
+    columns = Chi_Square,
+    decimals = 2
+  ) |>
+  tab_options(
+    table.font.size = px(19)
+  )
+```
+
+## R6: Findings - Statement Communication
+
+As shown in @fig-r6-communication:
+
+- Most members believe that statement frequency is appropriate (77.3%).
+- Statements are highly understandable, with 97.7% of respondents providing positive responses.
+- Among valid responses, 69.8% believe their accounts are confidential.
+
+The positive response rates are significantly above the 50% comparison benchmark for all three measures (p < .001).
+
+Account confidentiality receives the lowest positive response rate among these measures, suggesting an opportunity to strengthen member confidence.
+
+## R6: Operational Performance
+
+The analysis evaluates six aspects of operational performance.
+
+```{r}
+#| label: r6-prepare
+#| include: false
+
+operation_variables <- c(
+  "q10r", "q31", "q32",
+  "q33", "q34", "q37r"
+)
+
+operation_names <- c(
+  "Statement Accuracy",
+  "Confidentiality",
+  "Promptness",
+  "Meeting Member Needs",
+  "Application Simplicity",
+  "Overall Rating"
+)
+
+test_values <- c(
+  2.5, 3, 3, 3, 3, 3
+)
+
+r6_summary <- map_dfr(
+  seq_along(operation_variables),
+  function(i) {
+
+    x <- as.numeric(
+      data[[operation_variables[i]]]
+    )
+
+    result <- t.test(
+      x,
+      mu = test_values[i]
+    )
+
+    tibble(
+      Measure = operation_names[i],
+      N = sum(!is.na(x)),
+      Mean = mean(x, na.rm = TRUE),
+      SD = sd(x, na.rm = TRUE),
+      Test_Value = test_values[i],
+      t = unname(result$statistic),
+      df = unname(result$parameter),
+      P_Value = result$p.value
+    )
+  }
+)
+```
+
+**Measures of operational performance:**
+
+- Statement accuracy
+- Financial information confidentiality
+- Promptness of service
+- Ability to meet members' financial needs
+- Simplicity of loan applications
+- Overall credit union rating
+
+The measures are analyzed individually because the previous reliability and factor analyses did not provide sufficient support for constructing a combined operational effectiveness index.
+
+## R6: Descriptive and Inferential Statistics
+
+```{r}
+#| label: tbl-r6-results
+#| tbl-cap: "Operational effectiveness and one-sample t-tests"
+
+r6_summary |>
+  mutate(
+    P_Value = if_else(
+      P_Value < 0.001,
+      "< .001",
+      sprintf("%.3f", P_Value)
+    )
+  ) |>
+  gt() |>
+  fmt_number(
+    columns = c(Mean, SD, Test_Value, t),
+    decimals = 2
+  ) |>
+  tab_options(
+    table.font.size = px(18),
+    data_row.padding = px(5)
+  )
+```
+
+Statement accuracy is measured on a four-point scale with a midpoint of 2.5. The remaining measures use five-point scales with a midpoint of 3.
+
+## R6: Operational Performance Visualization
+
+```{r}
+#| label: fig-r6-performance
+#| fig-cap: "Mean ratings relative to their respective scale midpoints"
+#| fig-width: 10
+#| fig-height: 5
+
+r6_summary |>
+  mutate(
+    Difference = Mean - Test_Value
+  ) |>
+  ggplot(
+    aes(
+      x = reorder(Measure, Difference),
+      y = Difference
+    )
+  ) +
+  geom_col(
+    fill = "#527A91",
+    width = 0.65
+  ) +
+  geom_hline(
+    yintercept = 0,
+    linetype = "dashed"
+  ) +
+  geom_text(
+    aes(label = round(Difference, 2)),
+    hjust = -0.2,
+    size = 5
+  ) +
+  coord_flip() +
+  scale_y_continuous(
+    expand = expansion(mult = c(0.05, 0.2))
+  ) +
+  labs(
+    x = NULL,
+    y = "Mean Difference from Scale Midpoint"
+  ) +
+  theme_minimal(base_size = 16)
+```
+
+## R6: Findings - Operational Effectiveness
+
+As shown in @tbl-r6-results:
+
+- Statement accuracy receives a favorable evaluation (M = 3.47 out of 4).
+- Confidentiality receives the highest mean among the four operational agreement items (M = 3.95).
+- Members positively evaluate promptness (M = 3.72) and the ability to meet their financial needs (M = 3.59).
+- Application simplicity receives the lowest mean among these four items (M = 3.46).
+
+All six numerical measures are significantly above their respective scale midpoints (p < .001).
+
+The results indicate generally favorable perceptions of operational effectiveness, with opportunities to improve loan application procedures.
+
+## R6: Overall Member Evaluation
+
+```{r}
+#| label: fig-r6-overall
+#| fig-cap: "Distribution of overall credit union ratings"
+#| fig-width: 9
+#| fig-height: 4
+
+data |>
+  filter(!is.na(q37r)) |>
+  count(Rating = haven::as_factor(q37r)) |>
+  mutate(Percentage = n / sum(n)) |>
+  ggplot(
+    aes(x = Rating, y = Percentage)
+  ) +
+  geom_col(
+    fill = "#527A91",
+    width = 0.65
+  ) +
+  geom_text(
+    aes(label = scales::percent(
+      Percentage, accuracy = 0.1
+    )),
+    vjust = -0.5,
+    size = 5
+  ) +
+  scale_y_continuous(
+    labels = scales::label_percent(),
+    expand = expansion(mult = c(0, 0.15))
+  ) +
+  labs(
+    x = "Overall Rating",
+    y = "Percentage of Respondents"
+  ) +
+  theme_minimal(base_size = 16)
+```
+
+The overall rating is 4.07 out of 5, significantly above the midpoint of 3 (t(120) = 16.10, p < .001).
+
+## R6: Managerial Implications
+
+### Maintain Operational Strengths
+
+- Continue delivering accurate and understandable statements.
+- Maintain prompt service and strong financial information confidentiality.
+
+### Improve Member Experience
+
+- Simplify loan application procedures.
+- Communicate account privacy and security practices more effectively.
+- Investigate unmet financial needs through member feedback.
+
+Although 69.8% of valid respondents believe their accounts are confidential, 22 respondents did not provide a substantive answer. Further research could help explain these missing responses and identify potential concerns.
+
+## R6: Conclusion
+
+Members generally hold favorable attitudes toward the credit union's operational effectiveness.
+
+Statement accuracy, understandable communication, and overall service quality represent important operational strengths.
+
+However, simplifying loan application procedures and strengthening member confidence in account confidentiality may further improve the member experience.
+
+EFCU should maintain its existing strengths while prioritizing improvements in areas receiving relatively lower evaluations.
+
+## Executive Summary
+
+| Research Question | Key Insight |
+|:---|:---|
+| R1: Membership Motivation | Savings rates are perceived as average rather than a clear competitive advantage. |
+| R2: Borrowing Behavior | Members do not clearly perceive EFCU's borrowing rates as more competitive. |
+| R5: Service Awareness | Awareness and usage vary considerably across financial products. |
+| R6: Operational Effectiveness | Overall operational evaluations are favorable, with opportunities to simplify loan applications. |
+
+## Strategic Recommendations
+
+### 1. Strengthen Competitive Positioning
+
+Benchmark savings and borrowing rates against competing financial institutions.
+
+### 2. Improve Product Awareness
+
+Prioritize educational campaigns for regular share accounts, IRA loans, and share collateralized loans.
+
+### 3. Increase Product Adoption
+
+Investigate barriers preventing members from using services they already know about.
+
+### 4. Enhance Member Experience
+
+Simplify loan applications and communicate account privacy and security practices more effectively.
+
+## Research Limitations
+
+- The dataset contains 128 survey observations.
+- Direct questions concerning membership motivation and reasons for borrowing elsewhere are unavailable in the supplied dataset.
+- R1 and R2 therefore rely on indirect evidence from interest rate perceptions.
+- Missing responses are excluded from the relevant analyses.
+- Individual ordinal rating items are treated as approximately interval for the t-tests.
+- Statistical significance does not necessarily indicate managerial importance.
+- The findings should be interpreted within the context of this case study.
+
+## References
+
+- Case 31: Employees Federal Credit Union.
+- Exhibit 31.1: EFCU Member Opinion Survey.
+- Exhibit 31.2: Codes for Questionnaire.
+- IC10-2-1: Data Preparation with Case 31.
+- IC10-2-2: Data Analysis Table.
+
+## Appendix
+
+### GitHub Pages
+
+[View Published Presentation](https://qianzhucpp.github.io/case31/IC11-2-Case31-Summary-Qian-Zhu.html)
+
+### GitHub Repository
+
+[View Case 31 GitHub Repository](https://github.com/qianzhucpp/case31)
+
+### Previous Data Preparation Report
+
+[View Data Preparation Report](https://qianzhucpp.github.io/case31/IC10-2-1-Data-Preparation-Case31.html)
+
+## Thank You
+
+**Qian Zhu**
+
+Master of Science in Digital Marketing
+
+California State Polytechnic University, Pomona
