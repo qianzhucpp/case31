@@ -1,0 +1,758 @@
+---
+title: "Case 31 - Multiple Regression Analysis"
+subtitle: "Hypothesis Testing for H5a-H5d"
+author: "Qian Zhu"
+date: "December 10, 2026"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    embed-resources: true
+    code-fold: true
+execute:
+  warning: false
+  message: false
+editor: source
+---
+
+## Introduction
+
+This report examines the relationships between members' perceptions of operational performance and their overall evaluation of Employees Federal Credit Union (EFCU).
+
+Multiple linear regression is used to evaluate H5a through H5d simultaneously.
+
+The analysis builds on the previous data preparation, reliability analysis, factor analysis, and research question analyses.
+
+Based on the previous measurement assessment, the operational effectiveness items are analyzed individually rather than combined into a composite measure.
+
+## Data Preparation
+
+```{r}
+#| label: setup
+
+library(tidyverse)
+library(haven)
+library(psych)
+library(gt)
+
+data <- read_sav("Case31_QZ_cleaned.sav")
+
+theme_set(theme_minimal(base_size = 14))
+```
+
+## Sample Overview
+
+```{r}
+#| label: tbl-sample
+#| tbl-cap: "Overview of the cleaned dataset"
+
+tibble(
+  Respondents = nrow(data),
+  Variables = ncol(data)
+) |>
+  gt()
+```
+
+## Statistical Method
+
+Multiple linear regression is appropriate because the analysis examines the relationships between multiple independent variables and a common dependent variable.
+
+Each regression coefficient represents the estimated relationship between an independent variable and the dependent variable while controlling for the other predictors in the model.
+
+A significance level of 0.05 is used for hypothesis testing.
+
+## Research Hypotheses
+
+The following hypotheses examine the relationships between individual operational performance measures and the overall credit union rating.
+
+- H5a: Financial information confidentiality is positively associated with the overall credit union rating.
+- H5b: Prompt loan processing is positively associated with the overall credit union rating.
+- H5c: The ability of financial services to meet member needs is positively associated with the overall credit union rating.
+- H5d: Ease of loan applications is positively associated with the overall credit union rating.
+
+## Regression Data Preparation
+
+```{r}
+#| label: regression-prepare
+
+regression_data <- data |>
+  transmute(
+    Confidentiality = as.numeric(q31),
+    Promptness = as.numeric(q32),
+    Meeting_Needs = as.numeric(q33),
+    Application_Simplicity = as.numeric(q34),
+    Overall_Rating = as.numeric(q37r)
+  ) |>
+  drop_na()
+
+nrow(regression_data)
+```
+
+Only respondents with complete observations for all five variables are included in the regression analysis.
+
+All variables are measured on five-point scales, with higher scores representing more favorable evaluations.
+
+## Descriptive Statistics
+
+```{r}
+#| label: tbl-descriptive
+#| tbl-cap: "Descriptive statistics for regression variables"
+
+regression_summary <- regression_data |>
+  pivot_longer(
+    everything(),
+    names_to = "Variable",
+    values_to = "Rating"
+  ) |>
+  group_by(Variable) |>
+  summarise(
+    N = n(),
+    Mean = mean(Rating),
+    Median = median(Rating),
+    SD = sd(Rating),
+    Minimum = min(Rating),
+    Maximum = max(Rating),
+    .groups = "drop"
+  )
+
+regression_summary |>
+  gt() |>
+  fmt_number(
+    columns = c(Mean, Median, SD),
+    decimals = 3
+  )
+```
+
+### Visualization of Mean Ratings
+
+```{r}
+#| label: fig-mean-ratings
+#| fig-cap: "Mean ratings of operational performance and overall evaluation"
+#| fig-width: 9
+#| fig-height: 5
+
+regression_summary |>
+  mutate(
+    Variable = str_replace_all(
+      Variable, "_", " "
+    )
+  ) |>
+  ggplot(
+    aes(
+      x = reorder(Variable, Mean),
+      y = Mean
+    )
+  ) +
+  geom_col(
+    fill = "#527A91",
+    width = 0.65
+  ) +
+  geom_text(
+    aes(label = round(Mean, 2)),
+    hjust = -0.2,
+    size = 4
+  ) +
+  coord_flip() +
+  scale_y_continuous(
+    limits = c(0, 5.5),
+    breaks = 0:5
+  ) +
+  labs(
+    x = NULL,
+    y = "Mean Rating"
+  ) +
+  theme_minimal(base_size = 14)
+```
+
+## Correlation Analysis
+
+Pearson correlation analysis is conducted to examine the bivariate relationships among the operational performance measures and the overall credit union rating.
+
+```{r}
+#| label: tbl-correlation
+#| tbl-cap: "Pearson correlation matrix"
+
+correlation_results <- psych::corr.test(
+  regression_data,
+  method = "pearson",
+  adjust = "holm"
+)
+
+correlation_matrix <- correlation_results$r
+
+correlation_matrix |>
+  as.data.frame() |>
+  tibble::rownames_to_column("Variable") |>
+  gt() |>
+  fmt_number(
+    columns = -Variable,
+    decimals = 3
+  )
+```
+
+### Correlation Heatmap
+
+```{r}
+#| label: fig-correlation
+#| fig-cap: "Correlation matrix of regression variables"
+#| fig-width: 8
+#| fig-height: 7
+
+as.data.frame(
+  as.table(correlation_matrix)
+) |>
+  ggplot(
+    aes(
+      x = Var1,
+      y = Var2,
+      fill = Freq
+    )
+  ) +
+  geom_tile(color = "white") +
+  geom_text(
+    aes(label = round(Freq, 2)),
+    size = 4
+  ) +
+  scale_fill_gradient2(
+    low = "#B86B60",
+    mid = "white",
+    high = "#527A91",
+    midpoint = 0,
+    limits = c(-1, 1)
+  ) +
+  labs(
+    x = NULL,
+    y = NULL,
+    fill = "Correlation"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    axis.text.x = element_text(
+      angle = 45,
+      hjust = 1
+    )
+  )
+```
+
+## Multiple Linear Regression Analysis
+
+A multiple linear regression model is estimated to examine the relationships between the four operational performance measures and the overall credit union rating.
+
+Each regression coefficient represents the estimated association between a predictor and the overall rating while holding the other predictors constant.
+
+### Regression Model
+
+```{r}
+#| label: regression-model
+
+h5_model <- lm(
+  Overall_Rating ~
+    Confidentiality +
+    Promptness +
+    Meeting_Needs +
+    Application_Simplicity,
+  data = regression_data
+)
+
+summary(h5_model)
+```
+
+### Model Fit
+
+```{r}
+#| label: tbl-model-fit
+#| tbl-cap: "Multiple regression model fit statistics"
+
+h5_model_summary <- summary(h5_model)
+
+f_stat <- h5_model_summary$fstatistic
+
+model_fit <- tibble(
+  Sample_Size = nobs(h5_model),
+  R_Squared = h5_model_summary$r.squared,
+  Adjusted_R_Squared =
+    h5_model_summary$adj.r.squared,
+  F_Statistic = unname(f_stat[1]),
+  df1 = unname(f_stat[2]),
+  df2 = unname(f_stat[3]),
+  P_Value = pf(
+    f_stat[1],
+    f_stat[2],
+    f_stat[3],
+    lower.tail = FALSE
+  )
+)
+
+model_fit |>
+  mutate(
+    P_Value = format.pval(
+      P_Value,
+      digits = 3,
+      eps = 0.001
+    )
+  ) |>
+  gt() |>
+  fmt_number(
+    columns = c(
+      R_Squared,
+      Adjusted_R_Squared,
+      F_Statistic
+    ),
+    decimals = 3
+  )
+```
+
+### Regression Coefficients
+
+```{r}
+#| label: tbl-regression-coefficients
+#| tbl-cap: "Unstandardized and standardized regression coefficients"
+
+coefficient_matrix <- coef(
+  summary(h5_model)
+)
+
+confidence_intervals <- confint(h5_model)
+
+predictor_names <- names(coef(h5_model))[-1]
+
+standardized_beta <- coef(h5_model)[-1] *
+  sapply(
+    regression_data[predictor_names],
+    sd
+  ) /
+  sd(regression_data$Overall_Rating)
+
+h5_coefficients <- tibble(
+  Predictor = rownames(coefficient_matrix),
+  B = coefficient_matrix[, 1],
+  SE = coefficient_matrix[, 2],
+  Beta = c(
+    NA_real_,
+    unname(standardized_beta)
+  ),
+  t = coefficient_matrix[, 3],
+  P_Value = coefficient_matrix[, 4],
+  CI_Lower = confidence_intervals[, 1],
+  CI_Upper = confidence_intervals[, 2]
+)
+
+h5_coefficients |>
+  mutate(
+    P_Value = format.pval(
+      P_Value,
+      digits = 3,
+      eps = 0.001
+    )
+  ) |>
+  gt() |>
+  fmt_number(
+    columns = c(
+      B, SE, Beta, t,
+      CI_Lower, CI_Upper
+    ),
+    decimals = 3
+  )
+```
+
+### Standardized Regression Coefficients
+
+```{r}
+#| label: fig-standardized-beta
+#| fig-cap: "Standardized regression coefficients for operational predictors"
+#| fig-width: 9
+#| fig-height: 5
+
+h5_coefficients |>
+  filter(Predictor != "(Intercept)") |>
+  mutate(
+    Predictor = str_replace_all(
+      Predictor, "_", " "
+    ),
+    Significant = P_Value < 0.05
+  ) |>
+  ggplot(
+    aes(
+      x = reorder(Predictor, Beta),
+      y = Beta,
+      fill = Significant
+    )
+  ) +
+  geom_col(width = 0.6) +
+  geom_hline(
+    yintercept = 0,
+    linetype = "dashed"
+  ) +
+  geom_text(
+    aes(
+      label = round(Beta, 3),
+      hjust = ifelse(
+        Beta >= 0, -0.2, 1.2
+      )
+    ),
+    size = 4
+  ) +
+  coord_flip() +
+  scale_fill_manual(
+    values = c(
+      "TRUE" = "#527A91",
+      "FALSE" = "#BFC5CB"
+    ),
+    labels = c(
+      "Not Significant",
+      "Significant"
+    )
+  ) +
+  scale_y_continuous(
+    expand = expansion(mult = c(0.2, 0.2))
+  ) +
+  labs(
+    x = NULL,
+    y = "Standardized Beta",
+    fill = "Statistical Significance"
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(legend.position = "bottom")
+```
+
+## Regression Diagnostics
+
+### Multicollinearity
+
+Variance inflation factors (VIF) are calculated to assess potential multicollinearity among the four independent variables.
+
+```{r}
+#| label: tbl-vif
+#| tbl-cap: "Variance inflation factors"
+
+predictor_data <- regression_data |>
+  select(-Overall_Rating)
+
+vif_values <- diag(
+  solve(cor(predictor_data))
+)
+
+vif_table <- tibble(
+  Predictor = names(vif_values),
+  VIF = as.numeric(vif_values),
+  Tolerance = 1 / as.numeric(vif_values)
+)
+
+vif_table |>
+  gt() |>
+  fmt_number(
+    columns = c(VIF, Tolerance),
+    decimals = 3
+  )
+```
+
+### Residual Diagnostic Plots
+
+```{r}
+#| label: fig-regression-diagnostics
+#| fig-cap: "Diagnostic plots for the multiple regression model"
+#| fig-width: 10
+#| fig-height: 8
+
+old_par <- par(mfrow = c(2, 2))
+
+plot(h5_model)
+
+par(old_par)
+```
+
+### Residual Normality
+
+```{r}
+#| label: regression-normality
+
+h5_normality <- shapiro.test(
+  residuals(h5_model)
+)
+
+h5_normality
+```
+
+### Homoscedasticity
+
+A Breusch-Pagan-style auxiliary regression test is used to examine whether residual variance is associated with the independent variables.
+
+```{r}
+#| label: regression-variance
+
+bp_data <- regression_data |>
+  mutate(
+    Squared_Residuals =
+      residuals(h5_model)^2
+  )
+
+bp_model <- lm(
+  Squared_Residuals ~
+    Confidentiality +
+    Promptness +
+    Meeting_Needs +
+    Application_Simplicity,
+  data = bp_data
+)
+
+bp_statistic <- nrow(bp_data) *
+  summary(bp_model)$r.squared
+
+bp_p_value <- pchisq(
+  bp_statistic,
+  df = 4,
+  lower.tail = FALSE
+)
+
+tibble(
+  Chi_Square = bp_statistic,
+  df = 4,
+  P_Value = bp_p_value
+)
+```
+
+### Influential Observations
+
+```{r}
+#| label: regression-influence
+
+cooks_d <- cooks.distance(h5_model)
+
+cooks_threshold <- 4 / nobs(h5_model)
+
+influence_summary <- tibble(
+  Sample_Size = nobs(h5_model),
+  Maximum_Cooks_D = max(cooks_d),
+  Screening_Threshold = cooks_threshold,
+  Flagged_Observations = sum(
+    cooks_d > cooks_threshold
+  )
+)
+
+influence_summary |>
+  gt() |>
+  fmt_number(
+    columns = c(
+      Maximum_Cooks_D,
+      Screening_Threshold
+    ),
+    decimals = 3
+  )
+```
+
+Observations exceeding the screening threshold are identified for further examination rather than automatically removed from the analysis.
+
+## Interpretation of Regression Diagnostics
+
+The variance inflation factors range from 1.07 to 1.40, indicating no substantial multicollinearity among the independent variables.
+
+The residual variance test does not identify statistically significant evidence of heteroscedasticity (chi-square = 4.59, df = 4, p = .332).
+
+However, the Shapiro-Wilk test indicates that the residuals depart from normality (W = 0.954, p < .001).
+
+The maximum Cook's distance is 0.171, and ten observations exceed the screening threshold of 4/N = 0.033.
+
+These observations are retained because exceeding a screening threshold alone does not justify removing valid survey responses.
+
+The regression findings should be interpreted with appropriate caution, particularly for predictors with p-values close to the significance threshold.
+
+## Findings and Interpretation
+
+### Overall Model Performance
+
+As shown in @tbl-model-fit, the multiple regression model is statistically significant (F(4, 116) = 12.46, p < .001).
+
+The model explains approximately 30.06% of the observed variation in the overall credit union rating (R-squared = .301, adjusted R-squared = .276).
+
+These findings indicate that the four operational performance measures collectively provide meaningful information about members' overall evaluations of EFCU.
+
+However, approximately 69.94% of the variation remains unexplained by the model, suggesting that additional factors may contribute to members' overall evaluations.
+
+### H5a: Financial Information Confidentiality
+
+Members who perceive their financial information as more confidential tend to provide higher overall credit union ratings.
+
+Financial information confidentiality demonstrates a statistically significant positive association with the overall rating after controlling for the other predictors (B = .188, beta = .176, t = 2.12, p = .036).
+
+A one-point increase in confidentiality ratings is associated with an estimated 0.188-point increase in the overall credit union rating, holding the other predictors constant.
+
+**H5a receives preliminary support.**
+
+However, this result should be interpreted cautiously because its p-value is relatively close to .05 and the residual normality assumption is not fully satisfied.
+
+### H5b: Prompt Loan Processing
+
+Members who perceive loan processing as more prompt tend to provide higher overall evaluations of the credit union.
+
+Prompt loan processing demonstrates a statistically significant positive association with the overall rating (B = .308, beta = .340, t = 3.71, p < .001).
+
+Holding the other predictors constant, a one-point increase in promptness ratings is associated with an estimated 0.308-point increase in the overall rating.
+
+As shown in @fig-standardized-beta, prompt loan processing has the largest standardized regression coefficient among the four predictors.
+
+**H5b is supported.**
+
+### H5c: Financial Services Meet Member Needs
+
+Members who believe that the credit union's financial services meet their needs tend to provide higher overall evaluations.
+
+The ability to meet member needs demonstrates a statistically significant positive association with the overall rating (B = .294, beta = .273, t = 3.40, p < .001).
+
+Holding the other predictors constant, a one-point increase in perceived financial service adequacy is associated with an estimated 0.294-point increase in the overall rating.
+
+This variable has the second-largest positive standardized regression coefficient.
+
+**H5c is supported.**
+
+### H5d: Ease of Loan Applications
+
+Ease of loan applications does not demonstrate a statistically significant association with the overall credit union rating after controlling for the other operational performance measures (B = -.068, beta = -.074, t = -0.86, p = .390).
+
+Although the estimated coefficient is negative, the confidence interval includes zero.
+
+Therefore, the findings do not provide sufficient evidence that application simplicity has an independent positive association with the overall rating.
+
+**H5d is not supported.**
+
+This result does not necessarily indicate that application simplicity is unimportant to members. Its relationship with the overall rating may overlap with other operational performance measures.
+
+## Summary of Hypothesis Testing
+
+```{r}
+#| label: tbl-hypothesis-decisions
+#| tbl-cap: "Summary of hypothesis testing for H5a-H5d"
+
+hypothesis_summary <- h5_coefficients |>
+  filter(Predictor != "(Intercept)") |>
+  mutate(
+    Hypothesis = c(
+      "H5a", "H5b", "H5c", "H5d"
+    ),
+    Decision = case_when(
+      P_Value < 0.05 & B > 0 ~ "Supported",
+      TRUE ~ "Not Supported"
+    )
+  ) |>
+  select(
+    Hypothesis,
+    Predictor,
+    B,
+    Beta,
+    P_Value,
+    Decision
+  )
+
+hypothesis_summary |>
+  mutate(
+    P_Value = format.pval(
+      P_Value,
+      digits = 3,
+      eps = 0.001
+    )
+  ) |>
+  gt() |>
+  fmt_number(
+    columns = c(B, Beta),
+    decimals = 3
+  )
+```
+
+Based on the conventional multiple regression results, three of the four proposed hypotheses receive statistical support at the .05 significance level.
+
+The findings identify prompt loan processing, meeting member needs, and financial information confidentiality as positive predictors of the overall credit union rating.
+
+The results for financial information confidentiality should be considered preliminary given the diagnostic limitations.
+
+## Managerial Implications
+
+### Priority 1: Improve Loan Processing Speed
+
+Prompt loan processing demonstrates the strongest positive association with the overall credit union rating in the regression model.
+
+EFCU should review its loan processing procedures, identify operational bottlenecks, reduce unnecessary delays, and communicate application progress more effectively.
+
+### Priority 2: Better Address Members' Financial Needs
+
+The ability to meet member needs demonstrates the second-largest positive standardized regression coefficient.
+
+EFCU should regularly evaluate its financial product portfolio and collect member feedback to identify unmet financial needs.
+
+### Priority 3: Strengthen Financial Information Confidentiality
+
+Financial information confidentiality demonstrates a positive association with members' overall evaluations.
+
+EFCU should maintain strong privacy protection practices and communicate its information security policies clearly to members.
+
+### Priority 4: Continue Monitoring Application Simplicity
+
+Although application simplicity is not a statistically significant independent predictor in the regression model, previous descriptive analyses indicate opportunities for improvement.
+
+EFCU should continue monitoring application procedures and member experiences rather than concluding that application simplicity is irrelevant.
+
+## Executive Summary
+
+The multiple regression analysis identifies three operational performance measures that are positively associated with members' overall evaluations of Employees Federal Credit Union.
+
+The model explains approximately 30.06% of the variation in the overall credit union rating.
+
+Prompt loan processing demonstrates the largest standardized regression coefficient, followed by the ability to meet member needs and financial information confidentiality.
+
+Application simplicity does not demonstrate a statistically significant independent association with the overall rating.
+
+The findings suggest that improving loan processing efficiency, addressing member needs, and strengthening financial information confidentiality may represent important opportunities for improving member experiences.
+
+## Research Limitations
+
+- The regression analysis includes 121 complete observations from the original sample of 128 respondents.
+- Individual five-point ordinal questionnaire items are treated as approximately interval variables.
+- The residual normality assumption is not fully satisfied.
+- Ten observations exceed the selected Cook's distance screening threshold and are retained in the analysis.
+- The regression model explains approximately 30% of the observed variation, suggesting that additional relevant predictors may exist.
+- Conventional OLS standard errors and unadjusted p-values are used for hypothesis testing.
+- The observational survey design does not establish causal relationships.
+- The relative sizes of standardized coefficients do not establish that the coefficients differ significantly from one another.
+
+## Conclusion
+
+The multiple regression analysis provides evidence that operational performance is associated with members' overall evaluations of EFCU.
+
+Three of the four proposed hypotheses receive statistical support based on the conventional regression results.
+
+Prompt loan processing demonstrates the strongest estimated standardized association, followed by meeting member needs and financial information confidentiality.
+
+The results suggest that EFCU should prioritize loan processing efficiency and financial service adequacy while maintaining strong information confidentiality practices.
+
+Further research is recommended to evaluate additional factors associated with members' overall evaluations and to assess the robustness of the regression findings.
+
+## References
+
+- Case 31: Employees Federal Credit Union.
+- Exhibit 31.1: EFCU Member Opinion Survey.
+- Exhibit 31.2: Codes for Questionnaire.
+- IC10-2-1: Data Preparation with Case 31.
+- Case 31: Reliability and Factor Analysis for R3 and R6.
+- Case 31: Summary of Data Analysis for R3, R6 and R4.
+- Case 31: Summary of Data Analysis for H1 and H2.
+
+## Appendix
+
+### GitHub Pages
+
+[View Published H5a-H5d Multiple Regression Report](https://qianzhucpp.github.io/case31/IC-Case31-H5a-H5d-Qian-Zhu.html)
+
+### GitHub Repository
+
+[View Case 31 GitHub Repository](https://github.com/qianzhucpp/case31)
+
+### Previous Reports
+
+[Data Preparation](https://qianzhucpp.github.io/case31/IC10-2-1-Data-Preparation-Case31.html)
+
+[Reliability and Factor Analysis](https://qianzhucpp.github.io/case31/IC-Case31-Reliability-Factor-Analysis-Qian-Zhu.html)
+
+[Summary of Data Analysis for R3, R6 and R4](https://qianzhucpp.github.io/case31/IC-Case31-R3-R6-R4-Qian-Zhu.html)
+
+[Hypothesis Testing for H1 and H2](https://qianzhucpp.github.io/case31/IC-Case31-H1-H2-Qian-Zhu.html)
+
