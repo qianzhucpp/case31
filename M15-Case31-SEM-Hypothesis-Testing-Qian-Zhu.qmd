@@ -1,0 +1,1484 @@
+---
+title: "Structural Model and Hypothesis Testing"
+subtitle: "Case 31: Employees Federal Credit Union"
+author: "Qian Zhu"
+date: today
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-title: "Contents"
+    toc-depth: 3
+    number-sections: true
+    smooth-scroll: true
+    embed-resources: true
+execute:
+  echo: true
+  warning: true
+  message: false
+editor: source
+---
+
+# Purpose and Case Context
+
+This report applies structural equation modeling (SEM) to Case 31: Employees Federal Credit Union.
+
+The objective is to examine the relationships among employee proficiencies, operational effectiveness, and members' overall evaluations of managerial and operational efficiency.
+
+Building on the previous measurement model assessment, this analysis combines multi-item latent constructs with observed single-item variables.
+
+Current loan status and headquarters-area residence are included as observed control variables.
+
+The analysis also examines whether operational effectiveness represents a potential indirect pathway linking employee proficiencies to overall member evaluations.
+
+Because the data are cross-sectional, the estimated relationships are interpreted as statistical associations rather than causal effects.
+
+# Learning Notes: Structural Equation Modeling
+
+## Measurement and Structural Models
+
+A measurement model specifies how observed indicators represent underlying latent constructs.
+
+A structural model specifies relationships among latent and observed variables.
+
+SEM integrates these two components, allowing researchers to evaluate measurement quality and structural relationships within a unified statistical framework.
+
+## Latent and Observed Variables
+
+Employee Proficiencies and Operational Effectiveness are modeled as latent constructs because they are represented by multiple survey items.
+
+Current Loan Status, Residence, and Overall Evaluation are modeled as observed variables because each is measured using a single survey item.
+
+## Direct, Indirect, and Total Effects
+
+A direct effect represents a specified relationship between a predictor and an outcome.
+
+An indirect effect represents an association through an intervening variable.
+
+For the proposed integrated model:
+
+$$
+Indirect = a \times b
+$$
+
+$$
+Total = c' + ab
+$$
+
+Statistically significant indirect effects do not independently establish temporal or causal mediation.
+
+# Case 31 Hypotheses and Model Rationale
+
+## Research Questions and Proposed Relationships
+
+The integrated model is motivated by R3, R4, R6, and the item-level relationships examined in H5a-H5d.
+
+R3 concerns members' evaluations of employee proficiencies.
+
+R6 concerns members' evaluations of operational effectiveness.
+
+R4 examines differences associated with headquarters-area residence.
+
+H5a-H5d examine relationships between individual operational attributes and overall managerial and operational efficiency.
+
+The integrated SEM extends these relationships into a theoretically motivated latent-variable framework.
+
+The proposed structural paths are not presented as identical to the original Case 31 hypotheses.
+
+| Case-Based Rationale | Predictor | Outcome | Variable Type | Expected Relationship | Planned Test |
+|:---|:---|:---|:---|:---|:---|
+| R3/R6: Integrated P1 | Employee Proficiencies | Operational Effectiveness | Latent to latent | Positive | Structural path a |
+| H5 logic: Integrated P2 | Operational Effectiveness | Overall Evaluation | Latent to observed | Positive | Structural path b |
+| R3/R6: Integrated P3 | Employee Proficiencies | Overall Evaluation | Latent to observed | Positive | Structural path cprime |
+| H1/H2 context | Current Loan Status | Operational Effectiveness | Observed to latent | Non-directional | Control path |
+| H1/H2 context | Current Loan Status | Overall Evaluation | Observed to observed | Non-directional | Control path |
+| R4 | Residence | Operational Effectiveness | Observed to latent | Non-directional | Control path |
+| R4 context | Residence | Overall Evaluation | Observed to observed | Non-directional | Control path |
+| Integrated P4 | Employee Proficiencies | Overall Evaluation through Operational Effectiveness | Indirect association | Positive | Product a*b |
+
+The directional predictions P1-P4 are proposed extensions of the Case 31 research questions rather than original hypothesis labels.
+
+Loan status and residence are included as controls to account for potential differences in members' experiences.
+
+Their inclusion does not constitute a direct test of the original H1 or H2.
+
+## Theoretical Rationale
+
+Employees represent an important point of contact between credit union members and the organization.
+
+Members who perceive employees as courteous, helpful, professional, and available may also evaluate the credit union's operations more favorably.
+
+Operational effectiveness may be associated with overall evaluations because members consider service quality, confidentiality, communication, and loan processing when evaluating organizational performance.
+
+Employee proficiencies may also have a direct association with overall evaluations beyond the operational-effectiveness pathway.
+
+Current loan status and residence may reflect differences in members' exposure to credit union services.
+
+# Previous Measurement Model Assessment
+
+The previous CFA assessment identified substantial differences in measurement quality between the two proposed latent constructs.
+
+| Measurement Criterion | Employee Proficiencies | Operational Effectiveness |
+|:---|---:|---:|
+| Cronbach's Alpha | 0.853 | 0.423 |
+| Composite Reliability | 0.916 | 0.693 |
+| Average Variance Extracted | 0.734 | 0.286 |
+| Square Root of AVE | 0.857 | 0.535 |
+
+The original measurement model produced the following fit statistics:
+
+| Fit Index | Result |
+|:---|---:|
+| CFI | 0.806 |
+| TLI | 0.758 |
+| RMSEA | 0.184 |
+| SRMR | 0.184 |
+| Complete Observations | 106 |
+
+Employee Proficiencies demonstrated favorable preliminary reliability and convergent validity.
+
+However, Operational Effectiveness demonstrated weak internal consistency, insufficient convergent validity, and concerns regarding discriminant validity.
+
+The overall measurement model also demonstrated poor fit.
+
+## Model-Building Decision
+
+Given these measurement concerns, two models will be examined.
+
+**Model A: Original Integrated SEM**
+
+This model retains both latent constructs and follows the instructor's recommended structural specification.
+
+It is estimated as a diagnostic and exploratory integrated model rather than a fully validated confirmatory model.
+
+**Model B: Item-Level Alternative Model**
+
+This model retains Employee Proficiencies as a latent construct but uses Q31-Q34 as separate observed predictors of Q37r.
+
+The alternative is motivated by the weak measurement properties of Operational Effectiveness and the original item-level logic of H5a-H5d.
+
+The alternative model is specified before inspecting the structural results.
+
+It is not presented as equivalent to the integrated latent-variable model.
+
+# Constructs, Indicators, and Variable Roles
+
+| Construct | Indicators | Measurement Type | Structural Role |
+|:---|:---|:---|:---|
+| Employee Proficiencies | Q3-Q6 | Latent | Focal predictor |
+| Operational Effectiveness | Q9r, Q10r, Q11r, Q12r, Q31-Q34 | Latent | Intermediate endogenous variable |
+| Overall Evaluation | Q37r | Observed ordinal | Endogenous outcome |
+| Current Loan Status | Q27 | Observed binary | Control |
+| Residence | Q38 | Observed binary | Control |
+
+# Data Preparation
+
+## Required Packages
+
+```{r}
+#| label: setup
+
+library(haven)
+library(tidyverse)
+library(lavaan)
+library(psych)
+library(gt)
+
+theme_set(theme_minimal(base_size = 13))
+```
+
+## Importing the Cleaned Dataset
+
+```{r}
+#| label: import-data
+
+data <- read_sav("Case31_QZ_cleaned.sav")
+
+dim(data)
+
+names(data)
+```
+
+The cleaned Case 31 dataset contains 128 observations and 52 variables.
+
+## Variable Coding
+
+```{r}
+#| label: recode-variables
+
+sem_data <- data |>
+  transmute(
+    q3 = as.numeric(q3),
+    q4 = as.numeric(q4),
+    q5 = as.numeric(q5),
+    q6 = as.numeric(q6),
+
+    q9r = case_when(
+      as.numeric(q9) == 3 ~ 3,
+      as.numeric(q9) %in% c(2, 4) ~ 2,
+      as.numeric(q9) %in% c(1, 5) ~ 1,
+      TRUE ~ NA_real_
+    ),
+
+    q10r = as.numeric(q10r),
+
+    q11r = case_when(
+      as.numeric(q11) == 1 ~ 2,
+      as.numeric(q11) == 2 ~ 1,
+      TRUE ~ NA_real_
+    ),
+
+    q12r = case_when(
+      as.numeric(q12) == 1 ~ 2,
+      as.numeric(q12) == 2 ~ 1,
+      TRUE ~ NA_real_
+    ),
+
+    q31 = as.numeric(q31),
+    q32 = as.numeric(q32),
+    q33 = as.numeric(q33),
+    q34 = as.numeric(q34),
+
+    q37r = as.numeric(q37r),
+
+    loan_status = case_when(
+      as.numeric(q27) == 1 ~ 1,
+      as.numeric(q27) == 2 ~ 0,
+      TRUE ~ NA_real_
+    ),
+
+    residence = case_when(
+      as.numeric(q38) == 1 ~ 1,
+      as.numeric(q38) == 2 ~ 0,
+      TRUE ~ NA_real_
+    )
+  )
+
+dim(sem_data)
+```
+
+Q9 is recoded so that higher values represent more favorable statement frequency evaluations.
+
+Q10r and Q37r retain the previously established reverse coding.
+
+Q11 and Q12 are recoded so that affirmative responses receive higher scores.
+
+No Answer responses are treated as missing.
+
+Loan status is coded as 1 for members with a current credit union loan and 0 otherwise.
+
+Residence is coded as 1 for headquarters-area residents and 0 for members residing elsewhere.
+
+## Missing Data Assessment
+
+```{r}
+#| label: tbl-missing-data
+#| tbl-cap: "Missing observations by SEM variable"
+
+sem_missing <- tibble(
+  Variable = names(sem_data),
+
+  Valid_N = map_int(
+    sem_data,
+    \(x) sum(!is.na(x))
+  ),
+
+  Missing_N = map_int(
+    sem_data,
+    \(x) sum(is.na(x))
+  )
+) |>
+  mutate(
+    Missing_Percentage = Missing_N /
+      nrow(sem_data)
+  )
+
+sem_missing |>
+  gt() |>
+  fmt_percent(
+    columns = Missing_Percentage,
+    decimals = 1
+  )
+```
+
+## Frequency Distributions
+
+```{r}
+#| label: frequency-distributions
+
+lapply(
+  sem_data,
+  table,
+  useNA = "ifany"
+)
+```
+
+## Descriptive Statistics
+
+```{r}
+#| label: tbl-sem-descriptive
+#| tbl-cap: "Descriptive statistics of the SEM variables"
+
+sem_descriptive <- psych::describe(
+  sem_data
+) |>
+  as.data.frame() |>
+  rownames_to_column("Variable") |>
+  select(
+    Variable,
+    n,
+    mean,
+    sd,
+    median,
+    min,
+    max,
+    skew,
+    kurtosis
+  )
+
+sem_descriptive |>
+  gt() |>
+  fmt_number(
+    columns = where(is.numeric),
+    decimals = 3
+  )
+```
+
+## Complete Cases
+
+```{r}
+#| label: complete-cases
+
+sem_complete <- sem_data |>
+  drop_na()
+
+sample_summary <- tibble(
+  Original_Sample = nrow(sem_data),
+  Complete_Cases = nrow(sem_complete),
+  Excluded_Cases = nrow(sem_data) -
+    nrow(sem_complete)
+)
+
+sample_summary |>
+  gt()
+```
+
+# Proposed Structural Model
+
+## Conceptual Model
+
+```{mermaid}
+flowchart TD
+    E([Employee Proficiencies])
+    O([Operational Effectiveness])
+    Y[Q37r: Overall Evaluation]
+    L[Q27: Current Loan Status]
+    R[Q38: Residence]
+
+    E --> Q3[Q3]
+    E --> Q4[Q4]
+    E --> Q5[Q5]
+    E --> Q6[Q6]
+
+    O --> Q9[Q9r]
+    O --> Q10[Q10r]
+    O --> Q11[Q11r]
+    O --> Q12[Q12r]
+    O --> Q31[Q31]
+    O --> Q32[Q32]
+    O --> Q33[Q33]
+    O --> Q34[Q34]
+
+    E -->|a| O
+    O -->|b| Y
+    E -->|cprime| Y
+
+    L -.-> O
+    L -.-> Y
+    R -.-> O
+    R -.-> Y
+```
+
+Ellipses represent latent constructs, while rectangles represent observed variables.
+
+Solid structural arrows represent the focal proposed relationships.
+
+Dashed arrows represent control-variable relationships.
+
+The indirect pathway is represented by Employee Proficiencies predicting Operational Effectiveness, which subsequently predicts Overall Evaluation.
+
+# R/lavaan Analysis
+
+## Estimation Strategy
+
+The integrated model contains ordinal and binary measurement indicators.
+
+Therefore, the weighted least squares mean and variance adjusted estimator (WLSMV) is used.
+
+The measurement indicators and the ordinal overall evaluation are declared as ordered variables.
+
+Loan status and residence are retained as numeric binary exogenous covariates.
+
+Listwise deletion is used to maintain a transparent and consistent complete-case estimation sample.
+
+The small sample size and sparse response categories may affect estimation stability.
+
+The model's convergence and admissibility will be evaluated before interpreting the structural results.
+
+## Model A: Integrated SEM Specification
+
+```{r}
+#| label: integrated-model-syntax
+
+sem_model <- '
+  # Measurement model
+
+  Employee_Proficiencies =~
+    q3 + q4 + q5 + q6
+
+  Operational_Effectiveness =~
+    q9r + q10r + q11r + q12r +
+    q31 + q32 + q33 + q34
+
+  # Structural model
+
+  Operational_Effectiveness ~
+    a*Employee_Proficiencies +
+    loan_status + residence
+
+  q37r ~
+    b*Operational_Effectiveness +
+    cprime*Employee_Proficiencies +
+    loan_status + residence
+
+  # Defined effects
+
+  direct := cprime
+  indirect := a*b
+  total := cprime + a*b
+'
+
+cat(sem_model)
+```
+
+## Model Estimation
+
+```{r}
+#| label: estimate-integrated-sem
+
+ordered_items <- c(
+  "q3", "q4", "q5", "q6",
+  "q9r", "q10r", "q11r", "q12r",
+  "q31", "q32", "q33", "q34",
+  "q37r"
+)
+
+fit_sem <- lavaan::sem(
+  model = sem_model,
+  data = sem_complete,
+  estimator = "WLSMV",
+  ordered = ordered_items,
+  missing = "listwise",
+  fixed.x = TRUE
+)
+
+summary(
+  fit_sem,
+  fit.measures = TRUE,
+  standardized = TRUE,
+  rsquare = TRUE,
+  ci = TRUE
+)
+```
+
+## Convergence and Model Admissibility
+
+```{r}
+#| label: model-diagnostics
+
+lavInspect(fit_sem, "converged")
+
+lavInspect(fit_sem, "post.check")
+
+lavInspect(fit_sem, "nobs")
+```
+# Model A Results
+
+## Overall Model Fit
+
+```{r}
+#| label: tbl-integrated-fit
+#| tbl-cap: "Integrated SEM fit statistics"
+
+integrated_fit <- fitMeasures(
+  fit_sem,
+  c(
+    "npar",
+    "chisq",
+    "chisq.scaled",
+    "df.scaled",
+    "pvalue.scaled",
+    "cfi",
+    "cfi.scaled",
+    "tli",
+    "tli.scaled",
+    "rmsea",
+    "rmsea.scaled",
+    "srmr",
+    "cfi.robust",
+    "rmsea.robust"
+  )
+)
+
+tibble(
+  Fit_Index = names(integrated_fit),
+  Value = as.numeric(integrated_fit)
+) |>
+  gt() |>
+  fmt_number(
+    columns = Value,
+    decimals = 3
+  )
+```
+
+The integrated SEM converged after 118 iterations using 103 complete observations.
+
+However, successful convergence does not guarantee an admissible model solution.
+
+The unscaled RMSEA of .143 and SRMR of .207 indicate substantial model misfit.
+
+Although the scaled CFI and TLI equal 1.000 and the scaled RMSEA equals zero, the scaling correction factor is infinite.
+
+The robust fit indices are unavailable.
+
+Therefore, the apparently perfect scaled fit indices should not be interpreted as evidence of satisfactory model fit.
+
+## Measurement Model Review
+
+```{r}
+#| label: tbl-integrated-loadings
+#| tbl-cap: "Standardized measurement loadings"
+
+integrated_loadings <- standardizedSolution(
+  fit_sem
+) |>
+  filter(op == "=~") |>
+  select(
+    lhs, rhs, est.std,
+    se, z, pvalue,
+    ci.lower, ci.upper
+  )
+
+integrated_loadings |>
+  gt() |>
+  fmt_number(
+    columns = where(is.numeric),
+    decimals = 3
+  )
+```
+
+Employee Proficiencies generally demonstrates stronger measurement loadings than Operational Effectiveness.
+
+However, the standardized loading for Q4 exceeds one.
+
+Several Operational Effectiveness indicators demonstrate weak loadings, particularly Q12r and Q34.
+
+These findings are consistent with the measurement concerns identified in Assignment 1.
+
+## Latent Construct Correlation
+
+```{r}
+#| label: integrated-factor-correlation
+
+lavInspect(fit_sem, "cor.lv")
+```
+
+The estimated latent correlation should be interpreted cautiously because the overall model solution is inadmissible.
+
+## Negative Residual Variances
+
+```{r}
+#| label: tbl-negative-variances
+#| tbl-cap: "Negative variance estimates"
+
+negative_variances <- parameterEstimates(
+  fit_sem,
+  standardized = TRUE
+) |>
+  filter(
+    op == "~~",
+    lhs == rhs,
+    est < 0
+  )
+
+negative_variances |>
+  select(
+    lhs, est, std.all
+  ) |>
+  gt() |>
+  fmt_number(
+    columns = where(is.numeric),
+    decimals = 3
+  )
+```
+
+The model produces negative residual variances for Q4 and Q37r.
+
+These inadmissible estimates are commonly referred to as Heywood cases.
+
+The post-estimation admissibility check returns FALSE.
+
+Possible contributing factors include sparse ordinal response categories, limited sample size, model complexity, and weak measurement properties of Operational Effectiveness.
+
+Consequently, Model A is retained as a diagnostic model rather than accepted as a valid confirmatory structural model.
+
+## Structural Path Estimates
+
+```{r}
+#| label: tbl-integrated-paths
+#| tbl-cap: "Structural estimates from the inadmissible integrated model"
+
+integrated_paths <- standardizedSolution(
+  fit_sem
+) |>
+  filter(op == "~") |>
+  select(
+    lhs, rhs, est.std,
+    se, z, pvalue,
+    ci.lower, ci.upper
+  )
+
+integrated_paths |>
+  gt() |>
+  fmt_number(
+    columns = where(is.numeric),
+    decimals = 3
+  )
+```
+
+The structural coefficients are reported for transparency.
+
+However, the estimates should not be used to establish substantive hypothesis support because the model is inadmissible.
+
+Several standardized coefficients are unusually large and accompanied by substantial uncertainty.
+
+## Integrated Hypothesis Assessment
+
+| Proposed Relationship | Standardized Estimate | Nominal p-value | Conclusion |
+|:---|---:|---:|:---|
+| P1: Employee Proficiencies to Operational Effectiveness | .872 | .063 | Not established |
+| P2: Operational Effectiveness to Overall Evaluation | 2.074 | .508 | Not established |
+| P3: Employee Proficiencies to Overall Evaluation | -1.182 | .647 | Not established |
+| P4: Indirect association through Operational Effectiveness | 1.809 | .483 | Not established |
+
+No definitive hypothesis-testing conclusions are drawn from Model A because the model fails the admissibility assessment.
+
+## Direct, Indirect, and Total Effects
+
+```{r}
+#| label: tbl-integrated-effects
+#| tbl-cap: "Defined effects from Model A"
+
+integrated_effects <- parameterEstimates(
+  fit_sem,
+  standardized = TRUE,
+  ci = TRUE
+) |>
+  filter(op == ":=") |>
+  select(
+    lhs, est, se,
+    z, pvalue,
+    ci.lower, ci.upper,
+    std.all
+  )
+
+integrated_effects |>
+  gt() |>
+  fmt_number(
+    columns = where(is.numeric),
+    decimals = 3
+  )
+```
+
+The estimated indirect effect is 2.880, with a nominal p-value of .483.
+
+Its confidence interval includes zero.
+
+Although the total effect is nominally statistically significant, the inadmissible model solution prevents a reliable substantive interpretation.
+
+The results do not provide defensible evidence of mediation.
+
+## Diagnostic Conclusion
+
+The original integrated model illustrates the importance of evaluating measurement quality and model admissibility before interpreting structural relationships.
+
+The model's convergence does not overcome the weak measurement properties of Operational Effectiveness, negative residual variances, and unreliable scaled fit statistics.
+
+A theoretically motivated item-level alternative is therefore examined.
+
+# Model B: Item-Level Alternative Structural Model
+
+## Rationale for the Alternative Model
+
+Assignment 1 identified weak reliability and convergent validity for Operational Effectiveness.
+
+Model A subsequently produced an inadmissible solution.
+
+Therefore, the alternative model retains Employee Proficiencies as a latent construct while treating Q31-Q34 as separate observed predictors of overall evaluation.
+
+This specification follows the original item-level logic of H5a-H5d.
+
+The alternative model was planned before examining the structural estimates.
+
+It is not intended to conceal the measurement problems identified in Model A.
+
+## Alternative Model Diagram
+
+```{mermaid}
+flowchart LR
+    E([Employee Proficiencies])
+    E --> Q3[Q3]
+    E --> Q4[Q4]
+    E --> Q5[Q5]
+    E --> Q6[Q6]
+
+    E --> Y[Q37r Overall Evaluation]
+
+    Q31[Confidentiality] --> Y
+    Q32[Promptness] --> Y
+    Q33[Meeting Member Needs] --> Y
+    Q34[Application Simplicity] --> Y
+
+    L[Loan Status] -.-> Y
+    R[Residence] -.-> Y
+```
+
+## Alternative Model Data
+
+```{r}
+#| label: alternative-data
+
+alternative_data <- sem_data |>
+  select(
+    q3, q4, q5, q6,
+    q31, q32, q33, q34,
+    q37r,
+    loan_status,
+    residence
+  ) |>
+  drop_na()
+
+dim(alternative_data)
+```
+
+The alternative model does not require Q12r.
+
+Consequently, more observations may be retained.
+
+## Model Specification
+
+```{r}
+#| label: alternative-model-syntax
+
+item_level_model <- '
+  Employee_Proficiencies =~
+    q3 + q4 + q5 + q6
+
+  q37r ~
+    q31 + q32 + q33 + q34 +
+    Employee_Proficiencies +
+    loan_status + residence
+'
+
+cat(item_level_model)
+```
+
+## Alternative Estimation Strategy
+
+Robust maximum likelihood estimation (MLR) is used as an alternative estimation approach.
+
+The Likert-type indicators and overall rating are treated as approximately continuous.
+
+Loan status and residence remain binary observed covariates.
+
+This approach reduces reliance on the estimation of sparse ordinal thresholds, but it introduces the limitation of treating ordinal responses as approximately continuous.
+
+## Estimate Model B
+
+```{r}
+#| label: estimate-alternative-model
+
+fit_alt <- lavaan::sem(
+  model = item_level_model,
+  data = alternative_data,
+  estimator = "MLR",
+  missing = "listwise",
+  fixed.x = TRUE
+)
+
+summary(
+  fit_alt,
+  fit.measures = TRUE,
+  standardized = TRUE,
+  rsquare = TRUE,
+  ci = TRUE
+)
+```
+
+## Alternative Model Diagnostics
+
+```{r}
+#| label: alternative-diagnostics
+
+lavInspect(fit_alt, "converged")
+
+lavInspect(fit_alt, "post.check")
+
+lavInspect(fit_alt, "nobs")
+```
+
+## Model Fit Statistics
+
+```{r}
+#| label: tbl-alternative-fit
+#| tbl-cap: "Item-level alternative model fit"
+
+alternative_fit <- fitMeasures(
+  fit_alt,
+  c(
+    "npar",
+    "chisq.scaled",
+    "df.scaled",
+    "pvalue.scaled",
+    "cfi.robust",
+    "tli.robust",
+    "rmsea.robust",
+    "srmr"
+  )
+)
+
+tibble(
+  Fit_Index = names(alternative_fit),
+  Value = as.numeric(alternative_fit)
+) |>
+  gt() |>
+  fmt_number(
+    columns = Value,
+    decimals = 3
+  )
+```
+
+## Measurement Loadings
+
+```{r}
+#| label: tbl-alternative-loadings
+#| tbl-cap: "Employee Proficiencies factor loadings"
+
+alternative_loadings <- standardizedSolution(
+  fit_alt
+) |>
+  filter(op == "=~") |>
+  select(
+    lhs, rhs, est.std,
+    se, z, pvalue,
+    ci.lower, ci.upper
+  )
+
+alternative_loadings |>
+  gt() |>
+  fmt_number(
+    columns = where(is.numeric),
+    decimals = 3
+  )
+```
+
+## Structural Coefficients
+
+```{r}
+#| label: tbl-alternative-paths
+#| tbl-cap: "Standardized structural coefficients"
+
+alternative_paths <- standardizedSolution(
+  fit_alt
+) |>
+  filter(op == "~") |>
+  select(
+    lhs, rhs, est.std,
+    se, z, pvalue,
+    ci.lower, ci.upper
+  )
+
+alternative_paths |>
+  gt() |>
+  fmt_number(
+    columns = where(is.numeric),
+    decimals = 3
+  )
+```
+
+## Explained Variance
+
+```{r}
+#| label: alternative-rsquare
+
+lavInspect(fit_alt, "r2")
+```
+
+## Residual Variance Assessment
+
+```{r}
+#| label: alternative-variances
+
+parameterEstimates(fit_alt) |>
+  filter(
+    op == "~~",
+    lhs == rhs
+  ) |>
+  select(
+    lhs, est, se, pvalue
+  )
+```
+
+## Interpretation of Model B
+
+### Model Convergence and Admissibility
+
+The item-level alternative model converged successfully and passed the post-estimation admissibility assessment.
+
+The model retained 121 complete observations, compared with 103 observations in Model A.
+
+The increased sample size is primarily attributable to the exclusion of Q12r and other operational-effectiveness indicators that are not required in the alternative specification.
+
+Unlike Model A, Model B did not produce negative residual variances.
+
+However, an admissible solution does not necessarily indicate satisfactory overall model fit.
+
+### Overall Model Fit
+
+The alternative model produced a statistically significant scaled chi-square statistic of 80.291 with 29 degrees of freedom (p < .001).
+
+The robust CFI was .831, the robust TLI was .767, the robust RMSEA was .127, and the SRMR was .150.
+
+These statistics indicate that the alternative model continues to demonstrate substantial model misfit.
+
+Therefore, the structural coefficients should be interpreted as preliminary and exploratory evidence rather than definitive confirmation of the proposed relationships.
+
+### Measurement Quality
+
+The standardized factor loadings for Employee Proficiencies range from .702 to .930.
+
+All four factor loadings are statistically significant (p < .001).
+
+Q4, employee helpfulness, demonstrates the strongest standardized loading.
+
+These findings are consistent with the favorable preliminary measurement properties identified in Assignment 1.
+
+However, satisfactory factor loadings do not overcome the poor overall fit of the complete structural model.
+
+# Hypothesis Testing
+
+## Item-Level Hypothesis Testing Table
+
+```{r}
+#| label: tbl-final-hypothesis-testing
+#| tbl-cap: "Item-level hypothesis testing results"
+
+hypothesis_labels <- tibble(
+  rhs = c(
+    "q31", "q32", "q33", "q34",
+    "Employee_Proficiencies",
+    "loan_status", "residence"
+  ),
+
+  Hypothesis = c(
+    "H5a", "H5b", "H5c", "H5d",
+    "Integrated extension",
+    "Control", "Control"
+  ),
+
+  Predictor = c(
+    "Confidentiality",
+    "Loan Processing Promptness",
+    "Meeting Member Needs",
+    "Application Simplicity",
+    "Employee Proficiencies",
+    "Current Loan Status",
+    "Headquarters Residence"
+  ),
+
+  Expected_Direction = c(
+    "Positive", "Positive",
+    "Positive", "Positive",
+    "Positive",
+    "Non-directional",
+    "Non-directional"
+  )
+)
+
+hypothesis_results <- alternative_paths |>
+  left_join(
+    hypothesis_labels,
+    by = "rhs"
+  ) |>
+  mutate(
+    Decision = case_when(
+      Expected_Direction == "Positive" &
+        pvalue < .05 &
+        est.std > 0 ~
+        "Provisionally supported",
+
+      Expected_Direction == "Positive" ~
+        "Not supported",
+
+      pvalue < .05 ~
+        "Nominally significant",
+
+      TRUE ~ "Not significant"
+    )
+  ) |>
+  select(
+    Hypothesis,
+    Predictor,
+    Expected_Direction,
+    Beta = est.std,
+    SE = se,
+    CI_Lower = ci.lower,
+    CI_Upper = ci.upper,
+    P_Value = pvalue,
+    Decision
+  )
+
+hypothesis_results |>
+  gt() |>
+  fmt_number(
+    columns = c(
+      Beta, SE,
+      CI_Lower, CI_Upper
+    ),
+    decimals = 3
+  ) |>
+  fmt_number(
+    columns = P_Value,
+    decimals = 4
+  ) |>
+  tab_source_note(
+    source_note = paste(
+      "Decisions use nominal alpha = .05.",
+      "All conclusions remain exploratory",
+      "because overall model fit is poor."
+    )
+  )
+```
+
+## H5a: Financial Information Confidentiality
+
+Financial information confidentiality demonstrates a positive but statistically non-significant association with overall evaluation.
+
+The standardized coefficient is .110 (p = .176), and its 95% confidence interval includes zero.
+
+Therefore, H5a is not supported in the alternative structural model.
+
+This does not establish that confidentiality is unimportant to credit union members.
+
+Its unique association may be difficult to distinguish from employee proficiencies and other operational attributes.
+
+## H5b: Loan Processing Promptness
+
+Loan processing promptness demonstrates a positive association with overall evaluation.
+
+The standardized coefficient is .224 (p = .009), with a 95% confidence interval of [.055, .393].
+
+The result provides preliminary support for H5b.
+
+Members who evaluate loan processing more favorably tend to provide higher overall ratings, holding the other included predictors constant.
+
+## H5c: Meeting Member Needs
+
+Meeting member needs demonstrates a positive association with overall evaluation.
+
+The standardized coefficient is .177 (p = .025), with a 95% confidence interval of [.022, .331].
+
+The result provides preliminary support for H5c.
+
+Members who believe that the credit union meets their financial needs tend to provide more favorable overall evaluations.
+
+## H5d: Application Simplicity
+
+Application simplicity demonstrates a negative but statistically non-significant association with overall evaluation.
+
+The standardized coefficient is -.084 (p = .388).
+
+The confidence interval includes zero.
+
+Therefore, H5d is not supported.
+
+The negative estimate should not be interpreted as evidence that simpler applications reduce member satisfaction.
+
+## Employee Proficiencies
+
+Employee Proficiencies demonstrates a positive association with overall evaluation.
+
+The standardized coefficient is .443 (p < .001), with a 95% confidence interval of [.282, .605].
+
+This is the largest absolute standardized coefficient among the predictors included in Model B.
+
+The finding suggests that favorable perceptions of employee courtesy, helpfulness, professionalism, and availability are associated with more favorable overall evaluations.
+
+However, the coefficient comparison is descriptive and does not establish statistically significant differences between individual coefficients.
+
+## Current Loan Status
+
+Current loan status demonstrates a negative estimated association with overall evaluation.
+
+The standardized coefficient is -.138 (p = .052).
+
+The confidence interval includes zero.
+
+The association does not reach statistical significance at the .05 level.
+
+Members with current loans may have different service experiences, but the available evidence is insufficient to establish a reliable difference.
+
+## Headquarters-Area Residence
+
+Residence demonstrates a negative estimated association with overall evaluation.
+
+The standardized coefficient is -.170 (p = .021), with a 95% confidence interval of [-.315, -.025].
+
+Because headquarters-area residence is coded as one, the negative coefficient indicates that headquarters-area residents tend to provide lower overall evaluations after accounting for the other predictors.
+
+This is an adjusted association and should not be interpreted as evidence that residence causes lower satisfaction.
+
+It is also not equivalent to the original unadjusted group comparisons in R4.
+
+## Visualization of Structural Coefficients
+
+```{r}
+#| label: fig-alternative-coefficients
+#| fig-cap: "Standardized structural coefficients and 95% confidence intervals"
+#| fig-width: 10
+#| fig-height: 6
+
+hypothesis_results |>
+  mutate(
+    Predictor = reorder(
+      Predictor, Beta
+    ),
+
+    Significance = if_else(
+      P_Value < .05,
+      "Nominally significant",
+      "Not significant"
+    )
+  ) |>
+  ggplot(
+    aes(
+      x = Beta,
+      y = Predictor,
+      color = Significance
+    )
+  ) +
+  geom_vline(
+    xintercept = 0,
+    linetype = "dashed",
+    color = "gray50"
+  ) +
+  geom_segment(
+    aes(
+      x = CI_Lower,
+      xend = CI_Upper,
+      yend = Predictor
+    ),
+    linewidth = 1
+  ) +
+  geom_point(size = 3.5) +
+  scale_color_manual(
+    values = c(
+      "Nominally significant" = "#527A91",
+      "Not significant" = "#A9A9A9"
+    )
+  ) +
+  labs(
+    title = "Predictors of Overall Credit Union Evaluation",
+    subtitle = "Model B: Exploratory item-level structural model",
+    x = "Standardized Regression Coefficient",
+    y = NULL,
+    color = NULL
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    legend.position = "bottom"
+  )
+```
+
+## Explained Variance
+
+The alternative structural model explains approximately 36.6% of the variance in overall credit union evaluation.
+
+The remaining 63.4% is not explained by the specified predictors.
+
+Although the model provides potentially useful insights, explained variance alone does not establish satisfactory model fit or causal validity.
+
+# Direct, Indirect, and Total Effects
+
+Model A includes a theoretically motivated indirect pathway from Employee Proficiencies through Operational Effectiveness to overall evaluation.
+
+However, Model A produces an inadmissible solution.
+
+Consequently, its direct, indirect, and total effect estimates cannot provide reliable evidence of mediation.
+
+Model B does not include an indirect pathway because Operational Effectiveness could not be defended as a unified latent construct.
+
+Instead, Model B examines the direct associations of individual operational attributes with overall evaluation.
+
+No additional mediation pathway is introduced after examining the results.
+
+This decision avoids data-driven model modifications without adequate theoretical and measurement support.
+
+# Limited Theory-Based Model Review
+
+## Modification Indices
+
+```{r}
+#| label: tbl-alternative-modification-indices
+#| tbl-cap: "Selected modification indices for diagnostic review"
+
+alternative_mi <- modificationIndices(
+  fit_alt
+) |>
+  filter(
+    is.finite(mi)
+  ) |>
+  arrange(desc(mi)) |>
+  select(
+    lhs, op, rhs,
+    mi, epc, sepc.all
+  ) |>
+  slice_head(n = 10)
+
+alternative_mi |>
+  gt() |>
+  fmt_number(
+    columns = where(is.numeric),
+    decimals = 3
+  )
+```
+
+Modification indices are examined only as diagnostic information.
+
+They may identify omitted relationships or measurement dependencies that contribute to model misfit.
+
+However, a large modification index does not independently establish that a proposed parameter is theoretically justified.
+
+No additional parameters are freely estimated solely to improve model fit.
+
+Future modifications should be supported by the wording of the survey items, the Case 31 research objectives, and independent empirical validation.
+
+# Model Comparison
+
+```{r}
+#| label: tbl-final-model-comparison
+#| tbl-cap: "Comparison of the integrated and item-level models"
+
+model_comparison <- tibble(
+  Model = c(
+    "Model A: Integrated SEM",
+    "Model B: Item-Level Alternative"
+  ),
+
+  Estimator = c(
+    "WLSMV", "MLR"
+  ),
+
+  Sample_Size = c(
+    lavInspect(fit_sem, "nobs"),
+    lavInspect(fit_alt, "nobs")
+  ),
+
+  Parameters = c(
+    fitMeasures(fit_sem, "npar"),
+    fitMeasures(fit_alt, "npar")
+  ),
+
+  Converged = c(
+    lavInspect(fit_sem, "converged"),
+    lavInspect(fit_alt, "converged")
+  ),
+
+  Admissible = c(
+    lavInspect(fit_sem, "post.check"),
+    lavInspect(fit_alt, "post.check")
+  ),
+
+  Overall_Fit = c(
+    "Poor; unreliable scaled correction",
+    "Poor"
+  ),
+
+  Interpretation = c(
+    "Diagnostic only",
+    "Exploratory"
+  )
+)
+
+model_comparison |>
+  gt()
+```
+
+The two models differ in their observed variables, sample sizes, measurement structures, and estimation methods.
+
+Therefore, a conventional nested chi-square difference test is not appropriate for comparing these specifications.
+
+Model B provides an admissible solution and retains more observations, but it does not resolve all model-fit concerns.
+
+Its results should not be interpreted as establishing that the alternative model is fully validated or theoretically superior.
+
+# Comparison with Previous H5a-H5d Regression
+
+The previous multiple regression analysis examined Q31-Q34 as separate observed predictors of overall evaluation.
+
+The current alternative model extends that analysis by including Employee Proficiencies as a latent predictor, together with loan status and residence.
+
+| Predictor | Previous OLS Beta | Previous p-value | Model B Beta | Model B p-value |
+|:---|---:|---:|---:|---:|
+| Confidentiality | .176 | .036 | .110 | .176 |
+| Promptness | .340 | < .001 | .224 | .009 |
+| Meeting Member Needs | .273 | < .001 | .177 | .025 |
+| Application Simplicity | -.074 | .390 | -.084 | .388 |
+
+Loan processing promptness and meeting member needs demonstrate positive nominally significant associations in both analyses.
+
+Confidentiality is statistically significant in the previous regression but not in Model B.
+
+This difference may reflect shared variance with additional predictors, differences in model specification, or estimation uncertainty.
+
+Application simplicity is not statistically significant in either analysis.
+
+These comparisons are descriptive because the models differ in their specifications and estimation methods.
+
+# Managerial Implications
+
+## Employee Training and Service Quality
+
+Employee Proficiencies demonstrates the strongest estimated standardized association with overall evaluation in Model B.
+
+Credit union management may consider monitoring employee courtesy, helpfulness, professionalism, and availability.
+
+Employee training and service-quality monitoring could be useful areas for further investigation.
+
+## Loan Processing Efficiency
+
+Loan processing promptness demonstrates a positive association with overall evaluation across the previous regression and the alternative structural model.
+
+Management may consider reviewing loan-processing procedures, identifying operational bottlenecks, and improving communication with members during the application process.
+
+## Understanding Member Needs
+
+Meeting member needs also demonstrates a positive association across both analyses.
+
+Additional member research may help identify unmet financial needs and opportunities to improve the relevance of existing products and services.
+
+## Confidentiality and Application Simplicity
+
+The lack of statistically significant unique associations does not establish that these operational attributes are unimportant.
+
+Confidentiality remains an important aspect of financial service delivery, while application simplicity may influence other outcomes that are not captured by overall evaluation.
+
+## Differences by Loan Status and Residence
+
+The observed control variables provide preliminary information about differences in member evaluations.
+
+The residence coefficient suggests that adjusted differences between headquarters-area members and other members may warrant further investigation.
+
+However, additional research is required before developing location-specific or loan-status-specific strategies.
+
+# Research Limitations
+
+Several limitations should be considered when interpreting the findings.
+
+First, the original dataset contains only 128 respondents.
+
+The integrated model retains 103 complete observations, while the alternative model retains 121.
+
+Second, several ordinal indicators contain sparse response categories, which may contribute to unstable categorical SEM estimation.
+
+Third, Operational Effectiveness demonstrates weak reliability and validity in the previous measurement assessment.
+
+Fourth, the integrated SEM produces negative residual variances and unreliable scaled fit statistics.
+
+Fifth, although the alternative model is admissible, its overall fit remains poor.
+
+Sixth, the MLR estimator treats ordinal survey measures as approximately continuous.
+
+Seventh, complete-case analysis may introduce selection bias if missingness is related to respondent characteristics or survey responses.
+
+Eighth, multiple structural paths are evaluated using nominal significance levels without multiplicity adjustment.
+
+Finally, the cross-sectional survey design does not establish temporal ordering, causal relationships, or causal mediation.
+
+Future research should collect a larger sample, improve the operational-effectiveness measurement scale, examine missing-data mechanisms, and validate the structural relationships using independent observations.
+
+# Conclusion
+
+This study applies structural equation modeling to Case 31 by combining latent constructs and observed single-item variables.
+
+The original integrated model demonstrates the importance of evaluating measurement quality before interpreting structural relationships.
+
+Although the model converges, its inadmissible parameter estimates prevent reliable hypothesis-testing and mediation conclusions.
+
+The item-level alternative retains Employee Proficiencies as a latent construct and examines the separate operational attributes as observed predictors.
+
+Employee Proficiencies, loan processing promptness, and meeting member needs demonstrate positive nominally significant associations with overall evaluation.
+
+H5b and H5c receive preliminary support, while H5a and H5d are not supported in the alternative specification.
+
+The alternative model explains approximately 36.6% of the variance in overall evaluation.
+
+However, its poor overall fit requires cautious interpretation.
+
+The findings suggest that employee service quality and operational responsiveness are potentially important areas for managerial investigation.
+
+The most important methodological lesson is that statistically significant structural coefficients cannot compensate for inadequate measurement quality or poor overall model fit.
+
+# References
+
+- Case 31: Employees Federal Credit Union. Course case narrative, questionnaire, and data-analysis table.
+- Case 31 Assignment 1: Measurement Model Assessment.
+- Case 31 H5a-H5d: Multiple Regression Analysis.
+- Rosseel, Yves. 2012. "lavaan: An R Package for Structural Equation Modeling." Journal of Statistical Software 48 (2): 1-36. https://doi.org/10.18637/jss.v048.i02.
+- [lavaan Tutorial](https://lavaan.ugent.be/tutorial/)
+- [UCLA: Introduction to Structural Equation Modeling in R](https://stats.oarc.ucla.edu/r/seminars/rsem/)
+
+# Appendix: Reproducibility and Publication Links
+
+## GitHub Repository
+
+[Case 31 GitHub Repository](https://github.com/qianzhucpp/case31)
+
+## Published HTML Report
+
+[Structural Model and Hypothesis Testing — Case 31](https://qianzhucpp.github.io/case31/M15-Case31-SEM-Hypothesis-Testing-Qian-Zhu.html)
+
+## Software and Package Information
+
+```{r}
+#| label: session-information
+
+sessionInfo()
+```
+
+## Interpretation of Modification Indices
+
+The largest modification index suggests adding a path from loan processing promptness (Q32) to Employee Proficiencies (MI = 20.029).
+
+Other large modification indices suggest relationships involving overall evaluation (Q37r), confidentiality (Q31), and meeting member needs (Q33).
+
+These findings may reflect conceptual overlap between members' perceptions of employee performance and operational service quality.
+
+The modification index for the residual covariance between Q5 and Q6 is 9.465, suggesting potential shared variance between employee professionalism and availability beyond the latent construct.
+
+However, these modifications are not implemented because they require additional theoretical justification and independent validation.
+
+Adding reverse structural paths or correlated residuals solely to improve model fit could result in overfitting and undermine the original theoretical specification.
+
+Therefore, the original alternative model is retained, and its limitations are explicitly acknowledged.
+
