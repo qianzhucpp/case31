@@ -1,0 +1,644 @@
+---
+title: "Case 31 - Reliability and Factor Analysis"
+subtitle: "Assessment of Multi-Item Scales for R3 and R6"
+author: "Qian Zhu"
+date: "December 10, 2026"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    embed-resources: true
+    code-fold: true
+execute:
+  warning: false
+  message: false
+editor: source
+---
+
+## Introduction
+
+This report evaluates the reliability and construct validity of two multi-item scales from Case 31, Employees Federal Credit Union (EFCU).
+
+The objective is to determine whether the questionnaire items can be combined into composite measures for subsequent statistical analyses.
+
+The two constructs are:
+
+- R3: Attitude toward employee proficiency (Q3-Q6).
+- R6: Attitude toward operational effectiveness (Q31-Q34).
+
+Exploratory factor analysis is used to assess convergent and discriminant validity. Cronbach's alpha is used to evaluate internal consistency.
+
+## Data Preparation
+
+```{r}
+#| label: setup
+
+library(tidyverse)
+library(haven)
+library(psych)
+library(gt)
+
+data <- read_sav("Case31_QZ_cleaned.sav")
+
+employee_items <- data |>
+  select(q3:q6) |>
+  mutate(across(everything(), as.numeric))
+
+operations_items <- data |>
+  select(q31:q34) |>
+  mutate(across(everything(), as.numeric))
+
+combined_items <- bind_cols(
+  employee_items,
+  operations_items
+)
+```
+
+## Measurement Constructs
+
+| Construct | Variable | Measurement Item |
+|---|---|---|
+| Employee Proficiency | Q3 | Employee courtesy |
+| Employee Proficiency | Q4 | Employee helpfulness |
+| Employee Proficiency | Q5 | Employee professionalism |
+| Employee Proficiency | Q6 | Employee availability |
+| Operational Effectiveness | Q31 | Confidentiality |
+| Operational Effectiveness | Q32 | Promptness |
+| Operational Effectiveness | Q33 | Meeting member needs |
+| Operational Effectiveness | Q34 | Application simplicity |
+
+All eight items are measured using five-point Likert-type agreement scales.
+
+## Sample and Missing Values
+
+```{r}
+#| label: tbl-sample
+#| tbl-cap: "Sample size and missing values for measurement items"
+
+tibble(
+  Variable = names(combined_items),
+  Valid_N = map_int(
+    combined_items,
+    \(x) sum(!is.na(x))
+  ),
+  Missing = map_int(
+    combined_items,
+    \(x) sum(is.na(x))
+  )
+) |>
+  gt()
+```
+
+The analysis uses the cleaned dataset prepared in IC10-2-1. Only the eight items relevant to the two multi-item constructs are included.
+
+## R3: Attitude Toward Employee Proficiency
+
+### Assessment of Factorability
+
+Before conducting exploratory factor analysis, the Kaiser-Meyer-Olkin (KMO) measure and Bartlett's test of sphericity are used to evaluate whether the correlation matrix is suitable for factor analysis.
+
+```{r}
+#| label: r3-factorability
+
+employee_cor <- cor(employee_items)
+
+employee_kmo <- psych::KMO(employee_cor)
+
+employee_bartlett <- psych::cortest.bartlett(
+  employee_cor,
+  n = nrow(employee_items)
+)
+
+employee_kmo
+employee_bartlett
+```
+
+### Determining the Number of Factors
+
+```{r}
+#| label: fig-r3-parallel
+#| fig-cap: "Parallel analysis for employee proficiency"
+#| fig-width: 8
+#| fig-height: 5
+
+set.seed(123)
+
+employee_parallel <- psych::fa.parallel(
+  employee_items,
+  fa = "fa",
+  fm = "minres",
+  n.iter = 100,
+  main = "Parallel Analysis: Employee Proficiency"
+)
+```
+
+### Exploratory Factor Analysis
+
+A one-factor solution is examined because the four questionnaire items are intended to measure the same underlying construct.
+
+```{r}
+#| label: r3-factor-analysis
+
+employee_fa <- psych::fa(
+  employee_items,
+  nfactors = 1,
+  rotate = "none",
+  fm = "minres"
+)
+
+employee_fa
+```
+
+### Factor Loadings and Communalities
+
+```{r}
+#| label: tbl-r3-loadings
+#| tbl-cap: "Factor loadings and communalities for employee proficiency"
+
+employee_factor_table <- tibble(
+  Item = names(employee_items),
+  Description = c(
+    "Employee courtesy",
+    "Employee helpfulness",
+    "Employee professionalism",
+    "Employee availability"
+  ),
+  Loading = as.numeric(employee_fa$loadings[, 1]),
+  Communality = as.numeric(employee_fa$communality)
+)
+
+employee_factor_table |>
+  gt() |>
+  fmt_number(
+    columns = c(Loading, Communality),
+    decimals = 3
+  )
+```
+
+### Explained Variance
+
+```{r}
+#| label: r3-variance
+
+employee_fa$Vaccounted
+```
+
+## R6: Attitude Toward Operational Effectiveness
+
+### Assessment of Factorability
+
+```{r}
+#| label: r6-factorability
+
+operations_cor <- cor(operations_items)
+
+operations_kmo <- psych::KMO(operations_cor)
+
+operations_bartlett <- psych::cortest.bartlett(
+  operations_cor,
+  n = nrow(operations_items)
+)
+
+operations_kmo
+operations_bartlett
+```
+
+### Determining the Number of Factors
+
+```{r}
+#| label: fig-r6-parallel
+#| fig-cap: "Parallel analysis for operational effectiveness"
+#| fig-width: 8
+#| fig-height: 5
+
+set.seed(123)
+
+operations_parallel <- psych::fa.parallel(
+  operations_items,
+  fa = "pc",
+  n.iter = 100,
+  main = "Parallel Analysis: Operational Effectiveness"
+)
+
+operations_parallel$ncomp
+```
+
+### Exploratory Factor Analysis
+
+A one-factor solution is examined to determine whether the four operational effectiveness items represent a common underlying construct.
+
+```{r}
+#| label: r6-factor-analysis
+
+operations_fa <- psych::fa(
+  operations_items,
+  nfactors = 1,
+  rotate = "none",
+  fm = "minres"
+)
+
+operations_fa
+```
+
+### Factor Loadings and Communalities
+
+```{r}
+#| label: tbl-r6-loadings
+#| tbl-cap: "Factor loadings and communalities for operational effectiveness"
+
+operations_factor_table <- tibble(
+  Item = names(operations_items),
+  Description = c(
+    "Financial information confidentiality",
+    "Promptness",
+    "Meeting member needs",
+    "Application simplicity"
+  ),
+  Loading = as.numeric(operations_fa$loadings[, 1]),
+  Communality = as.numeric(operations_fa$communality)
+)
+
+operations_factor_table |>
+  gt() |>
+  fmt_number(
+    columns = c(Loading, Communality),
+    decimals = 3
+  )
+```
+
+### Explained Variance
+
+```{r}
+#| label: r6-variance
+
+operations_fa$Vaccounted
+```
+### Interpretation of Convergent Validity
+
+The overall KMO value is 0.50, indicating weak sampling adequacy for factor analysis.
+
+Although Bartlett's test of sphericity is statistically significant (chi-square = 39.33, df = 6, p < .001), this only indicates that the correlation matrix is not an identity matrix. It does not establish adequate construct validity.
+
+The one-factor solution reports approximately 31.36% of the total variance. However, the factor loadings for Q31, Q33, and Q34 are relatively weak, ranging from 0.226 to 0.355.
+
+Q32 produces a standardized factor loading of 1.005 and a communality of 1.010. This represents an ultra-Heywood case and indicates an improper factor solution.
+
+Therefore, the reported factor solution and explained variance should be interpreted with caution.
+
+The results do not provide sufficient evidence of convergent validity for the operational effectiveness scale.
+
+The four items should be retained for individual analysis rather than automatically combined into a composite measure.
+
+## Combined Factor Analysis: Discriminant Validity
+
+Discriminant validity is assessed by examining whether the employee proficiency and operational effectiveness items load on distinct factors.
+
+All eight questionnaire items are included in a combined exploratory factor analysis.
+
+### Assessment of Factorability
+
+```{r}
+#| label: combined-factorability
+
+combined_cor <- cor(combined_items)
+
+combined_kmo <- psych::KMO(combined_cor)
+
+combined_bartlett <- psych::cortest.bartlett(
+  combined_cor,
+  n = nrow(combined_items)
+)
+
+combined_kmo
+combined_bartlett
+```
+
+### Parallel Analysis
+
+```{r}
+#| label: fig-combined-parallel
+#| fig-cap: "Parallel analysis for the combined measurement items"
+#| fig-width: 8
+#| fig-height: 5
+
+set.seed(123)
+
+combined_parallel <- psych::fa.parallel(
+  combined_items,
+  fa = "fa",
+  fm = "minres",
+  n.iter = 100
+)
+```
+
+### Two-Factor Exploratory Factor Analysis
+
+A two-factor solution is examined based on the two theoretically proposed constructs.
+
+An oblique rotation is used because employee proficiency and operational effectiveness may be correlated.
+
+```{r}
+#| label: combined-factor-analysis
+
+combined_fa <- psych::fa(
+  combined_items,
+  nfactors = 2,
+  rotate = "oblimin",
+  fm = "minres"
+)
+
+combined_fa
+
+print(
+  combined_fa$loadings,
+  cutoff = 0,
+  sort = FALSE
+)
+```
+
+### Factor Loadings and Communalities
+
+```{r}
+#| label: tbl-combined-loadings
+#| tbl-cap: "Combined exploratory factor analysis results"
+
+combined_factor_table <- tibble(
+  Item = names(combined_items),
+  Expected_Construct = rep(
+    c(
+      "Employee Proficiency",
+      "Operational Effectiveness"
+    ),
+    each = 4
+  ),
+  Factor_1 = as.numeric(
+    combined_fa$loadings[, 1]
+  ),
+  Factor_2 = as.numeric(
+    combined_fa$loadings[, 2]
+  ),
+  Communality = as.numeric(
+    combined_fa$communality
+  )
+)
+
+combined_factor_table |>
+  gt() |>
+  fmt_number(
+    columns = c(
+      Factor_1,
+      Factor_2,
+      Communality
+    ),
+    decimals = 3
+  )
+```
+
+### Factor Correlations and Explained Variance
+
+```{r}
+#| label: combined-factor-results
+
+combined_fa$Phi
+
+combined_fa$Vaccounted
+```
+## Reliability Analysis
+
+Cronbach's alpha is used to assess the internal consistency of the two proposed multi-item scales.
+
+### R3: Employee Proficiency
+
+```{r}
+#| label: employee-reliability
+
+employee_alpha <- psych::alpha(
+  employee_items,
+  check.keys = FALSE
+)
+
+employee_alpha$total
+
+employee_alpha$item.stats
+
+employee_alpha$alpha.drop
+```
+
+### R6: Operational Effectiveness
+
+```{r}
+#| label: operations-reliability
+
+operations_alpha <- psych::alpha(
+  operations_items,
+  check.keys = FALSE
+)
+
+operations_alpha$total
+
+operations_alpha$item.stats
+
+operations_alpha$alpha.drop
+```
+
+### Reliability Comparison
+
+```{r}
+#| label: tbl-reliability-comparison
+#| tbl-cap: "Internal consistency of the proposed scales"
+
+reliability_summary <- tibble(
+  Construct = c(
+    "Employee Proficiency",
+    "Operational Effectiveness"
+  ),
+  Items = c(4, 4),
+  Cronbach_Alpha = c(
+    employee_alpha$total$raw_alpha,
+    operations_alpha$total$raw_alpha
+  ),
+  Average_Interitem_Correlation = c(
+    employee_alpha$total$average_r,
+    operations_alpha$total$average_r
+  )
+)
+
+reliability_summary |>
+  gt() |>
+  fmt_number(
+    columns = c(
+      Cronbach_Alpha,
+      Average_Interitem_Correlation
+    ),
+    decimals = 3
+  )
+```
+
+## Interpretation of Results
+
+### R3: Convergent Validity of Employee Proficiency
+
+The employee proficiency scale demonstrates satisfactory evidence of convergent validity.
+
+The overall KMO value of 0.78 indicates adequate sampling adequacy. Bartlett's test of sphericity is statistically significant (chi-square = 263.61, df = 6, p < .001), supporting the suitability of the correlation matrix for factor analysis.
+
+Parallel analysis recommends retaining one factor, which is consistent with the proposed theoretical construct.
+
+All four items demonstrate relatively strong factor loadings, ranging from 0.722 to 0.923. Their communalities range from 0.522 to 0.853, indicating that the common factor explains a substantial proportion of each item's variance.
+
+The single factor accounts for approximately 63.32% of the total variance.
+
+These findings provide preliminary support for the convergent validity and unidimensionality of the employee proficiency scale.
+
+### R6: Convergent Validity of Operational Effectiveness
+
+The operational effectiveness scale demonstrates insufficient evidence of convergent validity.
+
+The overall KMO value is 0.50, indicating weak sampling adequacy. Although Bartlett's test is statistically significant (chi-square = 39.33, df = 6, p < .001), statistical significance alone does not establish construct validity.
+
+The factor loadings for Q31, Q33, and Q34 are relatively weak, ranging from 0.226 to 0.355.
+
+Furthermore, Q32 produces a factor loading of 1.005 and a communality of 1.010, indicating an ultra-Heywood case.
+
+Although the one-factor solution reports 31.36% of explained variance, this result must be interpreted with caution because the factor solution is improper.
+
+The results do not provide sufficient support for treating the four operational effectiveness items as a single underlying construct.
+
+## Discriminant Validity
+
+The combined exploratory factor analysis includes all eight measurement items from the two proposed constructs.
+
+The overall KMO value is 0.80, and Bartlett's test of sphericity is statistically significant (chi-square = 360.10, df = 28, p < .001).
+
+Parallel analysis recommends retaining two factors. Together, the two factors account for approximately 50.12% of the total variance.
+
+The employee proficiency items (Q3-Q6) load strongly on Factor 1, with loadings ranging from 0.700 to 0.885. Their loadings on Factor 2 are relatively small.
+
+However, the operational effectiveness items do not consistently load strongly on Factor 2.
+
+- Q32 has a strong loading of 0.993 on Factor 2.
+- Q34 has a moderate loading of 0.432 on Factor 2.
+- Q31 has weak loadings on both factors.
+- Q33 loads more strongly on Factor 1 than on its expected factor.
+
+The correlation between the two factors is approximately 0.401, suggesting that the factors are moderately related.
+
+Although the employee proficiency items form a relatively distinct factor, the operational effectiveness items do not demonstrate a sufficiently coherent factor structure.
+
+Therefore, the combined analysis provides only partial support for discriminant validity. The proposed two-construct measurement structure cannot be fully established.
+
+## Interpretation of Reliability
+
+### R3: Employee Proficiency
+
+The employee proficiency scale demonstrates good internal consistency, with a Cronbach's alpha of 0.866.
+
+The average inter-item correlation is 0.624, indicating relatively strong relationships among the four measurement items.
+
+The corrected item-total correlations range from approximately 0.657 to 0.823, suggesting that all four items contribute meaningfully to the scale.
+
+Together with the factor analysis results, the reliability findings support retaining all four items as a composite measure of employee proficiency.
+
+### R6: Operational Effectiveness
+
+The operational effectiveness scale demonstrates weak internal consistency, with a Cronbach's alpha of 0.472.
+
+The average inter-item correlation is only 0.177.
+
+The corrected item-total correlations for Q31, Q33, and Q34 are approximately 0.195, 0.187, and 0.229, respectively. These relatively weak correlations indicate that the items do not consistently measure the same underlying construct.
+
+Q32 demonstrates a stronger corrected item-total correlation of approximately 0.495. However, this individual result does not establish the reliability of the overall scale.
+
+Therefore, the four items should not be combined into a single operational effectiveness index.
+
+## Summary of Measurement Assessment
+
+| Assessment | Employee Proficiency (R3) | Operational Effectiveness (R6) |
+|:---|:---|:---|
+| Questionnaire Items | Q3-Q6 | Q31-Q34 |
+| KMO | 0.780 | 0.500 |
+| Bartlett's Test | p < .001 | p < .001 |
+| Factor Loadings | 0.722-0.923 | 0.226-1.005 |
+| Explained Variance | 63.32% | 31.36% (improper solution) |
+| Cronbach's Alpha | 0.866 | 0.472 |
+| Convergent Validity | Supported | Not Supported |
+| Composite Scale Decision | Retain | Do Not Construct |
+
+## Implications for Subsequent Data Analysis
+
+### R3: Construct a Composite Scale
+
+The reliability and factor analysis results provide sufficient preliminary evidence to support constructing a composite employee proficiency measure.
+
+The composite measure is calculated as the arithmetic mean of Q3, Q4, Q5, and Q6.
+
+```{r}
+#| label: create-employee-composite
+
+data$Att_Employee <- rowMeans(
+  employee_items,
+  na.rm = FALSE
+)
+
+summary(data$Att_Employee)
+```
+
+The composite measure retains the original five-point response scale and can be used in subsequent descriptive statistics, one-sample t-tests, independent-samples t-tests, and other appropriate analyses.
+
+### R6: Retain Individual Measurement Items
+
+The operational effectiveness scale does not demonstrate adequate reliability or convergent validity.
+
+Therefore, Q31, Q32, Q33, and Q34 will be analyzed separately in subsequent research question and hypothesis testing.
+
+Creating an overall operational effectiveness index could conceal important differences among the individual dimensions of credit union operations.
+
+## Limitations
+
+The factor analyses are exploratory and are based on a sample of 128 respondents.
+
+Individual Likert-type items are treated as approximately interval variables for the Pearson correlation-based factor and reliability analyses.
+
+The ultra-Heywood case in the operational effectiveness model indicates an improper solution and limits the interpretation of its factor estimates.
+
+Further scale development and validation would be necessary before treating operational effectiveness as a unified latent construct.
+
+## Conclusion
+
+The employee proficiency scale demonstrates good internal consistency and satisfactory preliminary convergent validity. Therefore, Q3-Q6 can be combined into a composite measure for subsequent analyses.
+
+In contrast, the operational effectiveness scale demonstrates weak internal consistency, insufficient convergent validity, and an improper one-factor solution.
+
+The combined factor analysis provides partial rather than complete support for discriminant validity.
+
+Consequently, the employee proficiency composite measure will be retained, while the operational effectiveness items will be analyzed individually.
+
+These decisions establish the measurement foundation for subsequent analyses of R3, R4, and R6.
+
+## References
+
+- Case 31: Employees Federal Credit Union.
+- Exhibit 31.1: EFCU Member Opinion Survey.
+- Exhibit 31.2: Codes for Questionnaire.
+- Course Assignment: Reliability and Factor Analysis for R3 and R6.
+- IC10-2-1: Data Preparation with Case 31.
+
+## Appendix
+
+### GitHub Pages
+
+[View Published Reliability and Factor Analysis Report](https://qianzhucpp.github.io/case31/IC-Case31-Reliability-Factor-Analysis-Qian-Zhu.html)
+
+### GitHub Repository
+
+[View Case 31 GitHub Repository](https://github.com/qianzhucpp/case31)
+
+### Previous Analysis
+
+[Data Preparation Report](https://qianzhucpp.github.io/case31/IC10-2-1-Data-Preparation-Case31.html)
+
+[Summary of Data Analysis for R1, R2, R5 and R6](https://qianzhucpp.github.io/case31/IC11-2-Case31-Summary-Qian-Zhu.html)
+
+
