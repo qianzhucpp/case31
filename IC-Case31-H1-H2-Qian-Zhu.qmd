@@ -1,0 +1,704 @@
+---
+title: "Case 31 - Summary of Data Analysis"
+subtitle: "Hypothesis Testing for H1 and H2"
+author: "Qian Zhu"
+date: "December 10, 2026"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    embed-resources: true
+    code-fold: true
+execute:
+  warning: false
+  message: false
+editor: source
+---
+
+## Introduction
+
+This report examines two research hypotheses concerning members' awareness of financial services and perceptions of borrowing rates at Employees Federal Credit Union (EFCU).
+
+The analysis builds on the previous data preparation and research question analyses conducted for Case 31.
+
+One-way analysis of variance (ANOVA) and a paired-samples t-test are used to evaluate H1 and H2, respectively.
+
+## Research Hypotheses
+
+### H1: Service Awareness and Financial Needs
+
+Members' awareness of regular share accounts will influence their opinions on how well the current financial services provided by the credit union meet their needs.
+
+### H2: Perceptions of Loan Rates
+
+Members will not differ in their opinions on the credit union's loan rates (Q8r) and their agreement that the credit union's loan rates are lower than competitors' rates (Q30).
+
+## Data Preparation
+
+```{r}
+#| label: setup
+
+library(tidyverse)
+library(haven)
+library(psych)
+library(gt)
+
+data <- read_sav("Case31_QZ_cleaned.sav")
+
+theme_set(theme_minimal(base_size = 14))
+```
+
+## Sample Overview
+
+```{r}
+#| label: tbl-sample
+#| tbl-cap: "Overview of the cleaned dataset"
+
+tibble(
+  Respondents = nrow(data),
+  Variables = ncol(data)
+) |>
+  gt()
+```
+
+## Statistical Analysis Plan
+
+| Hypothesis | Variables | Statistical Method |
+|:---|:---|:---|
+| H1 | Q13r and Q33 | One-way ANOVA |
+| H2 | Q8r and Q30 | Paired-samples t-test |
+
+A significance level of 0.05 is used for hypothesis testing. Descriptive statistics are examined before inferential statistics to identify meaningful patterns in member responses.
+
+## H1: Service Awareness and Financial Needs
+
+### Hypothesis and Statistical Method
+
+**H1:** Members' awareness of regular share accounts will influence their opinions on how well the current financial services provided by the credit union meet their needs.
+
+- Independent Variable: Awareness of regular share accounts (Q13r).
+- Dependent Variable: Perceived ability of financial services to meet members' needs (Q33).
+- Statistical Method: One-way ANOVA.
+
+One-way ANOVA is appropriate because the independent variable consists of three independent groups and the dependent variable is treated as approximately interval.
+
+### Data Preparation
+
+```{r}
+#| label: h1-prepare
+
+h1_data <- data |>
+  transmute(
+    Awareness = factor(
+      as.numeric(q13r),
+      levels = c(1, 2, 3),
+      labels = c(
+        "Unaware",
+        "Aware but Not Used",
+        "Aware and Used"
+      )
+    ),
+    Meeting_Needs = as.numeric(q33)
+  ) |>
+  drop_na()
+```
+
+### Descriptive Statistics
+
+```{r}
+#| label: tbl-h1-descriptive
+#| tbl-cap: "Perceived financial service adequacy by awareness group"
+
+h1_summary <- h1_data |>
+  group_by(Awareness) |>
+  summarise(
+    N = n(),
+    Mean = mean(Meeting_Needs),
+    Median = median(Meeting_Needs),
+    SD = sd(Meeting_Needs),
+    SE = SD / sqrt(N),
+    .groups = "drop"
+  )
+
+h1_summary |>
+  gt() |>
+  fmt_number(
+    columns = c(Mean, Median, SD, SE),
+    decimals = 3
+  )
+```
+
+### Visualization of Group Differences
+
+```{r}
+#| label: fig-h1-comparison
+#| fig-cap: "Financial service adequacy ratings by awareness group"
+#| fig-width: 9
+#| fig-height: 5
+
+h1_summary |>
+  ggplot(
+    aes(
+      x = Awareness,
+      y = Mean,
+      fill = Awareness
+    )
+  ) +
+  geom_col(width = 0.6) +
+  geom_errorbar(
+    aes(
+      ymin = Mean - SE,
+      ymax = Mean + SE
+    ),
+    width = 0.15
+  ) +
+  geom_text(
+    aes(label = round(Mean, 2)),
+    vjust = -1.5,
+    size = 5
+  ) +
+  geom_hline(
+    yintercept = 3,
+    linetype = "dashed"
+  ) +
+  scale_fill_manual(
+    values = c(
+      "#527A91",
+      "#C49A6C",
+      "#789B83"
+    )
+  ) +
+  scale_y_continuous(
+    limits = c(0, 5.5),
+    breaks = 0:5
+  ) +
+  labs(
+    x = "Regular Share Account Awareness",
+    y = "Mean Rating",
+    caption = "Error bars represent one standard error."
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(legend.position = "none")
+```
+
+### Assessment of ANOVA Assumptions
+
+The analysis examines the homogeneity of variances using the Fligner-Killeen test. Residual normality is assessed using a Q-Q plot and the Shapiro-Wilk test.
+
+```{r}
+#| label: h1-assumptions
+
+h1_variance <- fligner.test(
+  Meeting_Needs ~ Awareness,
+  data = h1_data
+)
+
+h1_variance
+```
+
+### One-Way ANOVA
+
+The null hypothesis states that the mean ratings of financial service adequacy are equal across all three awareness groups.
+
+```{r}
+#| label: h1-anova
+
+h1_model <- aov(
+  Meeting_Needs ~ Awareness,
+  data = h1_data
+)
+
+summary(h1_model)
+```
+
+### Residual Diagnostics
+
+```{r}
+#| label: fig-h1-diagnostics
+#| fig-cap: "Residual normality diagnostic for the ANOVA model"
+#| fig-width: 7
+#| fig-height: 5
+
+qqnorm(
+  residuals(h1_model),
+  main = "Normal Q-Q Plot"
+)
+
+qqline(
+  residuals(h1_model),
+  col = "steelblue",
+  lwd = 2
+)
+```
+
+```{r}
+#| label: h1-normality
+
+h1_normality <- shapiro.test(
+  residuals(h1_model)
+)
+
+h1_normality
+```
+
+### Welch's ANOVA
+
+Welch's ANOVA is conducted as a supplementary robustness check because the three awareness groups have unequal sample sizes.
+
+```{r}
+#| label: h1-welch
+
+h1_welch <- oneway.test(
+  Meeting_Needs ~ Awareness,
+  data = h1_data,
+  var.equal = FALSE
+)
+
+h1_welch
+```
+
+### Effect Size
+
+Eta-squared is calculated to estimate the proportion of variation in financial service adequacy ratings associated with awareness group membership.
+
+```{r}
+#| label: tbl-h1-effect-size
+#| tbl-cap: "Effect size for awareness group differences"
+
+h1_anova_table <- summary(h1_model)[[1]]
+
+h1_eta_squared <-
+  h1_anova_table[1, "Sum Sq"] /
+  sum(h1_anova_table[, "Sum Sq"])
+
+tibble(
+  Effect_Size = "Eta-squared",
+  Value = h1_eta_squared
+) |>
+  gt() |>
+  fmt_number(
+    columns = Value,
+    decimals = 3
+  )
+```
+
+### Post-hoc Comparisons
+
+Tukey's HSD comparisons are conducted if the conventional ANOVA is statistically significant and the equal-variance assumption is reasonably supported.
+
+```{r}
+#| label: h1-posthoc
+
+h1_p <- h1_anova_table[1, "Pr(>F)"]
+
+if (h1_p < 0.05 &&
+    h1_variance$p.value >= 0.05) {
+
+  TukeyHSD(h1_model)
+
+} else {
+
+  cat(
+    "Tukey post-hoc comparisons are not conducted under the selected criteria."
+  )
+
+}
+```
+### Nonparametric Robustness Check
+
+Because the Shapiro-Wilk test indicates a departure from residual normality, a Kruskal-Wallis test is conducted as a supplementary analysis.
+
+```{r}
+#| label: h1-kruskal
+
+h1_kruskal <- kruskal.test(
+  Meeting_Needs ~ Awareness,
+  data = h1_data
+)
+
+h1_kruskal
+```
+
+### Findings and Interpretation
+
+As shown in @tbl-h1-descriptive and @fig-h1-comparison, members' perceptions of financial service adequacy vary across regular share account awareness groups.
+
+Members who are aware of regular share accounts but have not used them report the highest mean rating (M = 3.72), followed by unaware members (M = 3.63).
+
+Interestingly, members who are aware of and have used regular share accounts report the lowest mean rating (M = 3.08).
+
+The one-way ANOVA indicates a statistically significant difference among the three groups (F(2, 125) = 4.63, p = .012).
+
+Awareness group membership accounts for approximately 6.9% of the observed variation in financial service adequacy ratings (eta-squared = .069).
+
+Tukey's post-hoc comparisons indicate that:
+
+- Members who have used regular share accounts provide significantly lower ratings than unaware members (mean difference = -0.55, p = .017).
+- Members who have used regular share accounts also provide significantly lower ratings than members who are aware but have not used them (mean difference = -0.64, p = .011).
+- The difference between unaware members and aware non-users is not statistically significant (p = .782).
+
+The homogeneity of variance test does not indicate unequal variances (p = .940). However, the residual normality assumption is not satisfied (p < .001).
+
+Both Welch's ANOVA (p = .039) and the Kruskal-Wallis test (p = .029) provide additional evidence of overall group differences.
+
+### Hypothesis Decision
+
+**H1 is supported in terms of a statistically significant association.**
+
+Members' awareness and usage of regular share accounts are associated with differences in their perceptions of financial service adequacy.
+
+However, the observational nature of the survey does not establish a causal relationship.
+
+### Managerial Implications
+
+The lower ratings among members who have used regular share accounts suggest a potential gap between member expectations and actual service experiences.
+
+EFCU should investigate whether product features, interest rates, accessibility, or service experiences contribute to these lower evaluations.
+
+Rather than focusing exclusively on increasing awareness, EFCU should also evaluate the experiences of existing users and identify opportunities to improve financial service offerings.
+
+These findings should be interpreted cautiously because the user group contains only 13 respondents.
+
+## H2: Perceptions of Loan Rates
+
+### Hypothesis and Statistical Method
+
+**H2:** Members will not differ in their opinions on the credit union's loan rates (Q8r) and their agreement that the credit union's loan rates are lower than competitors' rates (Q30).
+
+A paired-samples t-test is appropriate because both measurements are obtained from the same respondents.
+
+Only respondents with valid responses to both questions are included in the analysis.
+
+### Data Preparation
+
+```{r}
+#| label: h2-prepare
+
+h2_data <- data |>
+  transmute(
+    Borrowing_Rates = as.numeric(q8r),
+    Competitive_Rates = as.numeric(q30)
+  ) |>
+  drop_na() |>
+  mutate(
+    Difference = Borrowing_Rates -
+      Competitive_Rates,
+    Borrowing_Favorability = 6 -
+      Borrowing_Rates
+  )
+```
+
+### Descriptive Statistics
+
+```{r}
+#| label: tbl-h2-descriptive
+#| tbl-cap: "Descriptive statistics for paired loan rate evaluations"
+
+h2_summary <- tibble(
+  Measure = c(
+    "Perceived Borrowing Rates (Q8r)",
+    "Lower Rates Than Competitors (Q30)"
+  ),
+  N = c(
+    nrow(h2_data),
+    nrow(h2_data)
+  ),
+  Mean = c(
+    mean(h2_data$Borrowing_Rates),
+    mean(h2_data$Competitive_Rates)
+  ),
+  Median = c(
+    median(h2_data$Borrowing_Rates),
+    median(h2_data$Competitive_Rates)
+  ),
+  SD = c(
+    sd(h2_data$Borrowing_Rates),
+    sd(h2_data$Competitive_Rates)
+  )
+)
+
+h2_summary |>
+  gt() |>
+  fmt_number(
+    columns = c(Mean, Median, SD),
+    decimals = 3
+  )
+```
+
+### Visualization of Paired Measurements
+
+```{r}
+#| label: fig-h2-comparison
+#| fig-cap: "Comparison of paired loan rate evaluations"
+#| fig-width: 9
+#| fig-height: 5
+
+h2_summary |>
+  ggplot(
+    aes(
+      x = Measure,
+      y = Mean,
+      fill = Measure
+    )
+  ) +
+  geom_col(width = 0.6) +
+  geom_text(
+    aes(label = round(Mean, 2)),
+    vjust = -0.5,
+    size = 5
+  ) +
+  geom_hline(
+    yintercept = 3,
+    linetype = "dashed"
+  ) +
+  scale_fill_manual(
+    values = c(
+      "#527A91",
+      "#C49A6C"
+    )
+  ) +
+  scale_y_continuous(
+    limits = c(0, 5.5),
+    breaks = 0:5
+  ) +
+  labs(
+    x = NULL,
+    y = "Mean Rating"
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(legend.position = "none")
+```
+
+### Assessment of Normality
+
+The normality assumption of the paired-samples t-test concerns the distribution of the paired differences rather than the individual variables.
+
+```{r}
+#| label: h2-normality
+
+h2_normality <- shapiro.test(
+  h2_data$Difference
+)
+
+h2_normality
+```
+
+```{r}
+#| label: fig-h2-normality
+#| fig-cap: "Normal Q-Q plot of paired differences"
+#| fig-width: 7
+#| fig-height: 5
+
+qqnorm(
+  h2_data$Difference,
+  main = "Q-Q Plot of Paired Differences"
+)
+
+qqline(
+  h2_data$Difference,
+  col = "steelblue",
+  lwd = 2
+)
+```
+
+### Paired-Samples t-test
+
+The null hypothesis states that the population mean difference between the two original questionnaire scores is zero.
+
+```{r}
+#| label: h2-paired-test
+
+h2_test <- t.test(
+  h2_data$Borrowing_Rates,
+  h2_data$Competitive_Rates,
+  paired = TRUE,
+  alternative = "two.sided"
+)
+
+h2_test
+```
+
+### Effect Size
+
+Cohen's dz is calculated using the mean and standard deviation of the paired differences.
+
+```{r}
+#| label: tbl-h2-effect-size
+#| tbl-cap: "Effect size for paired loan rate evaluations"
+
+h2_cohens_dz <-
+  mean(h2_data$Difference) /
+  sd(h2_data$Difference)
+
+tibble(
+  Paired_N = nrow(h2_data),
+  Mean_Difference = mean(
+    h2_data$Difference
+  ),
+  SD_Difference = sd(
+    h2_data$Difference
+  ),
+  Cohens_dz = h2_cohens_dz
+) |>
+  gt() |>
+  fmt_number(
+    columns = -Paired_N,
+    decimals = 3
+  )
+```
+
+### Supplementary Analysis: Consistent Evaluation Direction
+
+Q8r and Q30 have opposite evaluative directions.
+
+Higher Q8r scores indicate higher perceived borrowing rates, whereas higher Q30 scores indicate stronger agreement that EFCU offers lower loan rates than competitors.
+
+Therefore, Q8r is reverse-coded for a supplementary comparison in which higher scores indicate more favorable loan rate perceptions.
+
+```{r}
+#| label: h2-aligned-test
+
+h2_aligned_test <- t.test(
+  h2_data$Borrowing_Favorability,
+  h2_data$Competitive_Rates,
+  paired = TRUE
+)
+
+h2_aligned_test
+```
+
+The supplementary analysis does not replace the original paired-samples t-test specified in the assignment.
+
+The two questionnaire items also have different response anchors and measure related but distinct perceptions. Therefore, their numerical comparisons should be interpreted cautiously.
+
+### Findings and Interpretation
+
+As shown in @tbl-h2-descriptive and @fig-h2-comparison, members generally report moderate perceptions of the credit union's borrowing rates and its loan rate competitiveness.
+
+Among the 107 respondents with complete paired responses, the mean perceived borrowing rate is 3.14, while the mean agreement rating concerning lower loan rates than competitors is 3.06.
+
+The original paired-samples t-test does not identify a statistically significant difference between the two questionnaire scores (t(106) = 0.60, p = .549).
+
+The mean difference is approximately 0.084, with a 95% confidence interval ranging from -0.193 to 0.362.
+
+The effect size is very small (Cohen's dz = 0.058), indicating a negligible observed difference between the original numerical scores.
+
+### Assessment of Statistical Assumptions
+
+The Shapiro-Wilk test indicates that the paired differences depart from normality (W = 0.952, p < .001).
+
+However, the relatively large sample of 107 paired observations provides some robustness for the paired-samples t-test.
+
+The results should still be interpreted cautiously because the questionnaire items are ordinal and have different response anchors.
+
+### Supplementary Analysis
+
+After reverse-coding Q8r to align the evaluative direction of the two measures, the supplementary paired-samples t-test identifies a statistically significant difference (t(106) = -2.35, p = .020).
+
+The mean difference is approximately -0.196, with a 95% confidence interval ranging from -0.362 to -0.031.
+
+This finding demonstrates that the interpretation of the comparison is sensitive to the coding direction.
+
+Although the two items concern borrowing rates, they measure related but distinct perceptions and should not be treated as interchangeable measures.
+
+### Hypothesis Decision
+
+The original paired-samples t-test fails to reject the null hypothesis of equal mean scores.
+
+This result is consistent with H2 as formulated, but it does not establish statistical equivalence.
+
+Furthermore, the supplementary reverse-coded analysis produces a significant difference. Therefore, the overall conclusion regarding H2 should remain cautious.
+
+### Managerial Implications
+
+Members do not appear to perceive EFCU's borrowing rates as a clear competitive advantage.
+
+EFCU should benchmark its loan rates against competing financial institutions and communicate its loan pricing, financial benefits, and application requirements more effectively.
+
+Future member surveys should use consistently worded response scales to improve the comparability of loan rate evaluations.
+
+## Executive Summary
+
+This report evaluates two hypotheses concerning financial service awareness and loan rate perceptions at Employees Federal Credit Union.
+
+### Summary of Hypothesis Testing
+
+| Hypothesis | Statistical Method | Key Result | Decision |
+|:---|:---|:---|:---|
+| H1 | One-way ANOVA | F(2, 125) = 4.63, p = .012 | Supported as an association |
+| H2 | Paired-samples t-test | t(106) = 0.60, p = .549 | No significant difference in original scores |
+| H2 Supplementary Analysis | Reverse-coded paired t-test | t(106) = -2.35, p = .020 | Significant difference |
+
+## Strategic Recommendations
+
+### Improve Existing Members' Service Experiences
+
+Members who have used regular share accounts report lower financial service adequacy ratings than unaware members and aware non-users.
+
+EFCU should investigate potential gaps between member expectations and actual product experiences.
+
+### Strengthen Loan Rate Competitiveness
+
+Members' perceptions of borrowing rates and loan rate competitiveness remain relatively moderate.
+
+EFCU should regularly benchmark its loan products against competing financial institutions.
+
+### Improve Marketing Communication
+
+The credit union should communicate product features, interest rates, eligibility requirements, and financial benefits more clearly.
+
+### Improve Future Survey Design
+
+Questionnaire items measuring related constructs should use consistent evaluative directions and comparable response scales.
+
+## Research Limitations
+
+- The original dataset contains 128 respondents.
+- H2 includes only 107 respondents with complete paired responses.
+- The regular share account user group contains only 13 respondents.
+- Normality assumptions are not fully satisfied.
+- Individual ordinal questionnaire items are treated as approximately interval measures.
+- The H2 results are sensitive to the coding direction and differences in response anchors.
+- The observational survey design does not establish causal relationships.
+- A non-significant statistical result does not establish equivalence.
+
+## Conclusion
+
+The analysis provides evidence of differences in perceived financial service adequacy across regular share account awareness and usage groups.
+
+Members who have used regular share accounts report lower evaluations than the other two groups, providing support for H1 as an association.
+
+For H2, the original paired-samples t-test does not identify a statistically significant difference. However, the supplementary reverse-coded analysis identifies a significant difference, highlighting the importance of measurement direction and questionnaire design.
+
+Overall, EFCU should prioritize improving existing members' service experiences, strengthening loan rate competitiveness, and enhancing financial product communication.
+
+## References
+
+- Case 31: Employees Federal Credit Union.
+- Exhibit 31.1: EFCU Member Opinion Survey.
+- Exhibit 31.2: Codes for Questionnaire.
+- IC10-2-1: Data Preparation with Case 31.
+- Case 31: Reliability and Factor Analysis for R3 and R6.
+- Case 31: Summary of Data Analysis for R3, R6 and R4.
+
+## Appendix
+
+### GitHub Pages
+
+[View Published H1 and H2 Analysis Report](https://qianzhucpp.github.io/case31/IC-Case31-H1-H2-Qian-Zhu.html)
+
+### GitHub Repository
+
+[View Case 31 GitHub Repository](https://github.com/qianzhucpp/case31)
+
+### Previous Reports
+
+[Data Preparation](https://qianzhucpp.github.io/case31/IC10-2-1-Data-Preparation-Case31.html)
+
+[Reliability and Factor Analysis](https://qianzhucpp.github.io/case31/IC-Case31-Reliability-Factor-Analysis-Qian-Zhu.html)
+
+[Summary of Data Analysis for R3, R6 and R4](https://qianzhucpp.github.io/case31/IC-Case31-R3-R6-R4-Qian-Zhu.html)
+
+
