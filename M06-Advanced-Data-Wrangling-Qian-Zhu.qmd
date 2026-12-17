@@ -1,0 +1,870 @@
+---
+title: "Reflection on Advanced Data Wrangling in R"
+subtitle: "M06 | RevealJS and Advanced Data Transformation"
+author: "Qian (Sandy) Zhu"
+date: today
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-title: "Contents"
+    toc-depth: 4
+    toc-expand: 2
+    number-sections: true
+    code-link: true
+    code-tools: true
+    code-fold: show
+    code-overflow: wrap
+    smooth-scroll: true
+    embed-resources: true
+editor: source
+execute:
+  echo: true
+  freeze: auto
+  warning: false
+  message: false
+---
+
+```{=html}
+<style>
+h1, h2, h3 {
+  color: #705B49;
+}
+h1 {
+  border-bottom: 2px solid #DDD5CB;
+  padding-bottom: 10px;
+}
+.prompt {
+  background-color: #F5F1EB;
+  border-left: 4px solid #A89583;
+  padding: 16px;
+  margin-bottom: 20px;
+  border-radius: 4px;
+}
+</style>
+```
+
+# Introduction
+
+This reflection summarizes my learning experience with Quarto RevealJS presentations and advanced data wrangling in R.
+
+The report connects these technical skills to my graduate coursework and my MSDM Culminating Experience Project (CEP), which focuses on restaurant marketing and business analytics.
+
+The objective is to demonstrate how reproducible programming, effective visual communication, and data preparation can support marketing research and business decision-making.
+
+# RevealJS Presentations
+
+## Capabilities and Personal Impressions
+
+::: {.prompt}
+**Prompt 1:** In Step 1, you learned how to design stunning presentation slides with Quarto. What's your impression of the RevealJS presentation? Describe its capabilities as you learned from the presentations. What are its strengths and weaknesses compared with PPT?
+:::
+
+My first impression of RevealJS was that it offers a different approach to presentation design compared with traditional PowerPoint.
+
+Instead of manually creating each slide, RevealJS allows users to combine Markdown, R code, visualizations, mathematical equations, and web technologies in one reproducible document.
+
+Coming from a design background, I particularly appreciate its ability to combine visual communication with technical functionality.
+
+Although PowerPoint provides greater flexibility for manually positioning visual elements, RevealJS is especially useful for presentations involving statistical analysis and frequently updated data.
+
+## Important RevealJS Features
+
+- **Reproducible visualizations:** Charts and tables can be generated directly from R code.
+- **Incremental lists:** Information can appear gradually during a presentation.
+- **Fragments:** Individual elements can be revealed at different stages.
+- **Column layouts:** Text, charts, and images can be displayed side by side.
+- **Speaker notes:** Presenters can prepare additional explanations without displaying them on the main slides.
+- **Custom themes:** CSS and SCSS can control colors, typography, spacing, and other design elements.
+- **Slide transitions:** Different transition effects can improve the presentation experience.
+- **Web publishing:** Presentations can be shared through GitHub Pages without requiring PowerPoint software.
+- **Mathematical equations:** Statistical models and formulas can be displayed directly.
+- **Code integration:** Presenters can demonstrate both analytical procedures and their results.
+
+::: {.callout-tip}
+## Most Valuable Feature
+
+For marketing analytics, one of the most valuable features of RevealJS is the ability to connect the presentation directly to the underlying analytical code.
+
+When the data change, the presentation can be rendered again rather than manually recreating every chart.
+:::
+
+## RevealJS versus PowerPoint
+
+::: {.panel-tabset}
+
+### Strengths
+
+| Dimension | RevealJS | PowerPoint |
+|:---|:---|:---|
+| Reproducibility | Strong | Usually requires additional workflows |
+| R Integration | Native through Quarto | Typically requires external integration |
+| Web Publishing | Convenient | Requires export or sharing services |
+| Version Control | Git-friendly text files | Less convenient for line-by-line comparison |
+| Visual Customization | CSS and SCSS | Direct graphical editing |
+| Data Updates | Can regenerate outputs | Often involves manual updates |
+
+### Weaknesses
+
+| Dimension | RevealJS Limitation |
+|:---|:---|
+| Learning Curve | Requires knowledge of Markdown, YAML, and sometimes CSS |
+| Layout Control | Precise positioning may require additional code |
+| Rendering | Errors in code or configuration can prevent rendering |
+| Collaboration | Less accessible to teammates unfamiliar with programming |
+| Compatibility | Some presentation features depend on the browser |
+| Design Workflow | Complex visual compositions may take longer to implement |
+
+### My Preference
+
+I would choose RevealJS for research presentations, statistical reports, and analytical projects that require reproducibility.
+
+I would choose PowerPoint for highly visual brand presentations, creative proposals, or collaborative projects where team members prefer a graphical editing interface.
+
+The appropriate tool depends on the audience, project objectives, and technical requirements.
+
+:::
+
+# My Published RevealJS Presentation
+
+## Presentation Link
+
+::: {.prompt}
+**Prompt 2:** In Step 2, you were asked to create a RevealJS presentation. Provide a link to the presentation you published on the web.
+
+1. Add at least one reproducible chart or table in the presentation.
+2. Briefly describe what the presentation is about.
+3. What did you learn from the experience of the RevealJS presentation?
+:::
+
+## Published Research Presentation
+
+[View My Case 31 RevealJS Presentation](https://qianzhucpp.github.io/sandy-zhu-portfolio/presentation.html)
+
+[View the GitHub Repository](https://github.com/qianzhucpp/sandy-zhu-portfolio)
+
+The presentation is part of my professional portfolio website.
+
+It showcases marketing research findings from Case 31: Employees Federal Credit Union.
+
+The objective is to communicate statistical findings and managerial implications to a business-oriented audience.
+
+## Presentation Content
+
+The presentation brings together selected findings from my Case 31 research.
+
+Its main purpose is to translate technical statistical results into understandable business insights.
+
+Instead of presenting every statistical output, I focused on communicating the most relevant findings through visualizations, concise explanations, and managerial recommendations.
+
+## Reproducible Visualization
+
+The following chart illustrates how actual statistical results from my Case 31 analysis can be transformed into a reproducible visualization.
+
+The values are standardized regression coefficients from my previous H5a-H5d multiple regression analysis.
+
+```{r}
+#| label: fig-case31-regression
+#| fig-cap: "Standardized regression coefficients for overall credit union evaluation"
+#| fig-width: 9
+#| fig-height: 5
+
+library(tidyverse)
+library(knitr)
+
+case31_results <- tibble(
+  Predictor = c(
+    "Confidentiality",
+    "Loan Processing Promptness",
+    "Meeting Member Needs",
+    "Application Simplicity"
+  ),
+  Beta = c(
+    0.176,
+    0.340,
+    0.273,
+    -0.074
+  ),
+  P_Value = c(
+    0.036472,
+    0.000321,
+    0.000921,
+    0.390138
+  )
+)
+
+case31_results |>
+  mutate(
+    Predictor = reorder(
+      Predictor,
+      Beta
+    ),
+    Significance = if_else(
+      P_Value < .05,
+      "Significant",
+      "Not Significant"
+    )
+  ) |>
+  ggplot(
+    aes(
+      x = Beta,
+      y = Predictor,
+      fill = Significance
+    )
+  ) +
+  geom_col(width = .65) +
+  geom_vline(
+    xintercept = 0,
+    linetype = "dashed"
+  ) +
+  geom_text(
+    aes(
+      label = sprintf("%.3f", Beta),
+      hjust = ifelse(
+        Beta > 0,
+        -.15,
+        1.15
+      )
+    )
+  ) +
+  scale_fill_manual(
+    values = c(
+      "Significant" = "#705B49",
+      "Not Significant" = "#C8C8C8"
+    )
+  ) +
+  scale_x_continuous(
+    limits = c(-.15, .42)
+  ) +
+  labs(
+    title = "Drivers of Overall Credit Union Evaluation",
+    subtitle = "Case 31: Multiple Regression Results",
+    x = "Standardized Regression Coefficient",
+    y = NULL,
+    fill = NULL
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    legend.position = "bottom"
+  )
+```
+
+As shown in @fig-case31-regression, loan processing promptness has the largest standardized coefficient among the four predictors in this regression.
+
+Meeting member needs and confidentiality also demonstrate statistically significant positive associations with overall evaluation.
+
+Application simplicity does not demonstrate a statistically significant association.
+
+These results represent statistical associations rather than established causal effects.
+
+The chart is generated from previously estimated regression coefficients. Rendering this document reproduces the visualization without requiring the original survey dataset.
+
+## Reproducible Statistical Table
+
+```{r}
+#| label: tbl-case31-results
+#| tbl-cap: "Summary of Case 31 regression results"
+
+case31_results |>
+  mutate(
+    Decision = if_else(
+      P_Value < .05,
+      "Statistically significant",
+      "Not statistically significant"
+    )
+  ) |>
+  kable(
+    digits = 4,
+    col.names = c(
+      "Predictor",
+      "Standardized Beta",
+      "p-value",
+      "Decision"
+    )
+  )
+```
+
+@tbl-case31-results provides a numerical reference for the visualization.
+
+Both the table and the chart are generated from the same R object, ensuring consistency between the reported results.
+
+## What I Learned from Creating RevealJS
+
+Creating the RevealJS presentation helped me understand the relationship between data analysis and visual communication.
+
+My main learning outcomes include:
+
+1. Organizing statistical findings into a logical presentation structure.
+2. Selecting visualizations appropriate for a business audience.
+3. Using CSS and SCSS to maintain a consistent visual identity.
+4. Integrating R-generated charts into presentation slides.
+5. Publishing presentations through GitHub Pages.
+6. Troubleshooting YAML configuration and rendering errors.
+7. Distinguishing between technical statistical details and managerial insights.
+
+> A useful analytical presentation should communicate not only what the results are, but also why they matter to the intended audience.
+
+This is especially relevant to my professional interests because I want to combine creative design, digital marketing, and data analytics.
+
+# Advanced Data Wrangling
+
+## Introduction
+
+::: {.prompt}
+**Prompt 3:** My advanced wrangling lecture in Step 3 introduced new concepts, including how to join relational databases. Pick three different functions, each from a different category. Describe when to use them and give one coding example along with an output for each function.
+:::
+
+Advanced data wrangling involves transforming raw information into a structure that supports statistical analysis and business interpretation.
+
+For this reflection, I selected three functions from different functional categories.
+
+| Function | Package | Category |
+|:---|:---|:---|
+| `left_join()` | dplyr | Relational Data |
+| `pivot_longer()` | tidyr | Data Reshaping |
+| `case_when()` | dplyr | Conditional Transformation |
+
+The examples are inspired by my Avenue Shabu CEP.
+
+All business values in the following examples are hypothetical and are used for educational purposes rather than representing confidential client records.
+
+## Function 1: left_join()
+
+### Purpose and When to Use It
+
+The `left_join()` function combines two datasets using one or more matching key variables.
+
+It retains all observations from the left dataset and adds matching information from the right dataset.
+
+When a matching observation is unavailable, the added variables contain missing values.
+
+This function is particularly useful when integrating information from different business platforms.
+
+### Application to My CEP
+
+My CEP involves examining restaurant business performance and marketing activities.
+
+Sales data and Instagram marketing data may be collected from different sources.
+
+To examine relationships between marketing activity and restaurant sales, the datasets must first be aligned using a common variable, such as the observation date.
+
+### Creating Example Datasets
+
+```{r}
+sales_data <- tibble(
+  Date = as.Date(
+    c(
+      "2026-11-01",
+      "2026-11-02",
+      "2026-11-03",
+      "2026-11-04",
+      "2026-11-05"
+    )
+  ),
+  Daily_Sales = c(
+    4200, 3800, 4500,
+    5100, 4700
+  )
+)
+
+instagram_data <- tibble(
+  Date = as.Date(
+    c(
+      "2026-11-01",
+      "2026-11-03",
+      "2026-11-04"
+    )
+  ),
+  Instagram_Views = c(
+    1200, 3500, 4200
+  ),
+  Influencer_Post = c(
+    "No", "Yes", "Yes"
+  )
+)
+```
+
+::: {.panel-tabset}
+
+### Sales Data
+
+```{r}
+kable(sales_data)
+```
+
+### Instagram Data
+
+```{r}
+kable(instagram_data)
+```
+
+:::
+
+### Joining the Datasets
+
+```{r}
+#| label: tbl-joined-data
+#| tbl-cap: "Combined daily sales and Instagram marketing data"
+
+combined_data <- left_join(
+  sales_data,
+  instagram_data,
+  by = "Date",
+  relationship = "one-to-one"
+)
+
+kable(combined_data)
+```
+
+### Interpretation of the Output
+
+The resulting dataset retains all five sales observations.
+
+Instagram information is added when the dates match.
+
+November 2 and November 5 contain missing Instagram values because corresponding records are unavailable.
+
+This does not necessarily mean that Instagram received zero views on those dates.
+
+::: {.callout-warning}
+## Important Data Quality Consideration
+
+Before replacing missing marketing metrics with zero, researchers must determine whether the missing values represent no marketing activity or unavailable information.
+:::
+
+### Managerial Application
+
+The combined dataset could support:
+
+- Exploratory data analysis.
+- Marketing performance monitoring.
+- Correlation analysis.
+- Multiple regression.
+- Evaluation of influencer collaborations.
+
+Before estimating a model, I would verify the observation dates, aggregation levels, and uniqueness of the join keys.
+
+Duplicate keys could unintentionally increase the number of observations and distort subsequent statistical analysis.
+
+## Function 2: pivot_longer()
+
+### Purpose and When to Use It
+
+The `pivot_longer()` function converts data from wide format to long format.
+
+Wide datasets often store different measurement categories in separate columns.
+
+Long-format datasets place the measurement category in one column and the corresponding values in another column.
+
+This structure is particularly useful for visualization, grouped calculations, and tidy-data workflows.
+
+### Application to My CEP
+
+Instagram performance reports may contain separate columns for views, likes, and comments.
+
+Transforming these metrics into long format makes it easier to compare patterns across different types of engagement.
+
+### Original Wide Dataset
+
+```{r}
+social_metrics <- tibble(
+  Campaign = c(
+    "Influencer A",
+    "Influencer B",
+    "Brand Content"
+  ),
+  Views = c(
+    6700, 4200, 2800
+  ),
+  Likes = c(
+    320, 210, 150
+  ),
+  Comments = c(
+    45, 28, 16
+  )
+)
+
+kable(social_metrics)
+```
+
+### Transforming the Dataset
+
+```{r}
+#| label: tbl-long-format
+#| tbl-cap: "Instagram metrics transformed into long format"
+
+social_long <- social_metrics |>
+  pivot_longer(
+    cols = c(
+      Views,
+      Likes,
+      Comments
+    ),
+    names_to = "Metric",
+    values_to = "Value"
+  )
+
+kable(social_long)
+```
+
+### Interpretation of the Output
+
+The original dataset contains three campaigns and three separate metric columns.
+
+After transformation, the long-format dataset contains nine observations.
+
+Each row represents one campaign-metric combination.
+
+No measurement values are lost during the transformation.
+
+The structure is more convenient for generating grouped visualizations.
+
+### Visualizing the Transformed Data
+
+```{r}
+#| label: fig-social-metrics
+#| fig-cap: "Illustrative Instagram campaign performance"
+#| fig-width: 10
+#| fig-height: 5
+
+social_long |>
+  ggplot(
+    aes(
+      x = Value,
+      y = Campaign,
+      fill = Campaign
+    )
+  ) +
+  geom_col(width = .65) +
+  facet_wrap(
+    ~ Metric,
+    scales = "free_x"
+  ) +
+  scale_fill_manual(
+    values = c(
+      "Influencer A" = "#705B49",
+      "Influencer B" = "#A89583",
+      "Brand Content" = "#527A91"
+    )
+  ) +
+  labs(
+    title = "Social Media Campaign Performance",
+    subtitle = "Hypothetical CEP example",
+    x = "Metric Value",
+    y = NULL
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    legend.position = "none"
+  )
+```
+
+As illustrated in @fig-social-metrics, long-format data make it convenient to display several marketing metrics using a consistent visualization structure.
+
+Separate axis scales are used because views, likes, and comments have substantially different magnitudes.
+
+### Managerial Application
+
+This technique could help marketing managers:
+
+- Compare influencer campaigns.
+- Examine different engagement metrics.
+- Create consistent performance dashboards.
+- Prepare data for grouped analysis.
+- Generate automated marketing reports.
+
+However, higher engagement counts do not automatically establish greater marketing effectiveness.
+
+Campaign objectives, costs, audience characteristics, and conversion outcomes should also be considered.
+
+## Function 3: case_when()
+
+### Purpose and When to Use It
+
+The `case_when()` function creates or transforms variables according to multiple logical conditions.
+
+It evaluates conditions sequentially and returns the value associated with the first matching condition.
+
+It is particularly useful for recoding survey responses, creating business categories, and developing analytical variables.
+
+### Application to My CEP
+
+Restaurant marketing data may include different types of promotional activities.
+
+Creating consistent campaign categories can help organize marketing records and support subsequent statistical analysis.
+
+### Creating Example Data
+
+```{r}
+campaign_data <- tibble(
+  Campaign = c(
+    "Campaign A",
+    "Campaign B",
+    "Campaign C",
+    "Campaign D",
+    "Campaign E"
+  ),
+  Influencer = c(
+    TRUE, FALSE, TRUE,
+    FALSE, NA
+  ),
+  Paid_Advertising = c(
+    FALSE, TRUE, TRUE,
+    FALSE, FALSE
+  ),
+  Views = c(
+    6700, 4200, 8500,
+    1800, 2300
+  )
+)
+
+kable(campaign_data)
+```
+
+### Creating Marketing Categories
+
+```{r}
+#| label: tbl-campaign-classification
+#| tbl-cap: "Campaign classification using conditional transformation"
+
+classified_campaigns <- campaign_data |>
+  mutate(
+    Campaign_Type = case_when(
+      is.na(Influencer) |
+        is.na(Paid_Advertising) ~
+        "Unknown",
+
+      Influencer &
+        Paid_Advertising ~
+        "Combined Campaign",
+
+      Influencer ~
+        "Influencer Marketing",
+
+      Paid_Advertising ~
+        "Paid Advertising",
+
+      TRUE ~
+        "Organic Content"
+    )
+  )
+
+kable(classified_campaigns)
+```
+
+### Interpretation of the Output
+
+The function creates a new variable called `Campaign_Type`.
+
+Campaign C is classified as a combined campaign because it involves both influencer marketing and paid advertising.
+
+Campaign A is classified as influencer marketing, while Campaign B is classified as paid advertising.
+
+Campaign D is classified as organic content.
+
+Campaign E is classified as unknown because its influencer status is missing.
+
+The order of the conditions is important.
+
+If the general influencer condition were evaluated before the combined-campaign condition, Campaign C could be assigned to the wrong category.
+
+::: {.callout-note}
+## Why This Matters
+
+Creating clearly defined and mutually exclusive marketing categories can improve the consistency of data preparation.
+
+However, the categories must reflect the research objective and should not be created solely to obtain favorable statistical results.
+:::
+
+### Managerial Application
+
+The classified data could be used to:
+
+- Compare marketing channels.
+- Create campaign-level summaries.
+- Develop categorical predictors.
+- Identify combined marketing activities.
+- Evaluate differences in campaign performance.
+
+The classification rules should be documented so that the same logic can be applied consistently when new data become available.
+
+# Integrating the Three Techniques
+
+## Advanced Data Wrangling Workflow
+
+The three functions address different stages of data preparation.
+
+```{mermaid}
+flowchart TD
+    A[Raw Business Data]
+    B[Combine Datasets]
+    C[Reshape Variables]
+    D[Create Categories]
+    E[Analysis-Ready Data]
+    F[Visualization and Statistical Analysis]
+    G[Business Insights]
+
+    A --> B
+    B -->|left_join| C
+    C -->|pivot_longer| D
+    D -->|case_when| E
+    E --> F
+    F --> G
+```
+
+The diagram illustrates a possible workflow rather than a requirement that these functions must always be executed in this order.
+
+The appropriate sequence depends on the original data structure and analytical objective.
+
+## Comparison of the Three Functions
+
+| Function | Main Purpose | Important Consideration |
+|:---|:---|:---|
+| `left_join()` | Integrate related datasets | Check matching keys and unmatched records |
+| `pivot_longer()` | Restructure measurements | Preserve meaningful variable definitions |
+| `case_when()` | Create conditional categories | Check condition order and missing values |
+
+These techniques are complementary rather than interchangeable.
+
+Together, they support the preparation of reproducible and interpretable marketing datasets.
+
+# Application to My MSDM CEP
+
+## Connecting Marketing Activities and Restaurant Performance
+
+My analytical focus within the Avenue Shabu CEP includes understanding how Instagram marketing activities are associated with restaurant business performance.
+
+Advanced data wrangling is especially important because the information originates from different sources.
+
+For example:
+
+- Instagram provides marketing and engagement metrics.
+- Restaurant POS systems provide sales and transaction records.
+- Promotional schedules identify marketing activities.
+- Influencer records provide information about collaborations.
+
+These datasets may have different reporting periods, levels of aggregation, and missing-data patterns.
+
+Before estimating a marketing model, the data must be prepared consistently.
+
+## Potential Analytical Model
+
+A possible regression specification is:
+
+$$
+Sales_t =
+\beta_0 +
+\beta_1 Instagram_t +
+\beta_2 Promotion_t +
+\beta_3 Weekend_t +
+\epsilon_t
+$$
+
+The model could examine the relationship between Instagram marketing activity and daily sales while accounting for selected business conditions.
+
+```{r}
+#| echo: true
+#| code-fold: true
+
+# Create hypothetical CEP data
+
+cep_daily_data <- data.frame(
+  Daily_Sales = c(
+    4200, 3800, 4500, 5100, 4700,
+    3900, 5200, 4800, 4300, 5600
+  ),
+  Instagram_Views = c(
+    1200, 800, 3500, 4200, 2500,
+    1000, 3800, 2900, 1700, 5000
+  ),
+  Promotion = c(
+    0, 0, 1, 1, 0,
+    0, 1, 0, 0, 1
+  ),
+  Weekend = c(
+    1, 0, 0, 0, 0,
+    0, 1, 1, 0, 0
+  )
+)
+
+marketing_model <- lm(
+  Daily_Sales ~
+    Instagram_Views +
+    Promotion +
+    Weekend,
+  data = cep_daily_data
+)
+
+summary(marketing_model)
+```
+
+This code is illustrative and is not executed because the confidential CEP dataset is not included in this report.
+
+The quality of the regression results depends on the quality of the underlying data preparation.
+
+A poorly constructed join or incorrectly classified marketing variable could produce misleading analytical conclusions.
+
+# Personal Reflection
+
+## What I Learned
+
+This module helped me understand that advanced data wrangling is not simply a collection of programming functions.
+
+It is a systematic process of organizing information according to the intended research objective.
+
+The most important lesson for me is that reproducibility connects data preparation, statistical analysis, and business communication.
+
+Previously, I was more familiar with manually organizing information in spreadsheets and designing presentations using graphical tools.
+
+Learning Quarto and R has introduced a workflow in which data transformations, analytical results, and presentation materials can be maintained together.
+
+This approach is particularly useful when working with business data that require frequent updates.
+
+## Future Applications
+
+In future marketing analytics projects, I would use these techniques to:
+
+- Integrate information from multiple business platforms.
+- Reduce repetitive manual data preparation.
+- Maintain consistent variable definitions.
+- Develop reproducible analytical reports.
+- Create data-driven marketing presentations.
+- Communicate findings to business stakeholders.
+
+I would also document the assumptions and limitations associated with each transformation.
+
+Reproducible code improves transparency, but it does not independently guarantee that the underlying analytical decisions are appropriate.[^1]
+
+[^1]: Tidy-data principles help organize information for analysis. Researchers must still evaluate data quality, measurement definitions, and the suitability of statistical methods.
+
+# Conclusion
+
+This module demonstrates how advanced data wrangling and reproducible presentations can support effective marketing analytics.
+
+RevealJS provides a useful platform for communicating analytical findings through code-generated visualizations and customizable web presentations.
+
+The `left_join()`, `pivot_longer()`, and `case_when()` functions provide practical solutions for integrating datasets, restructuring measurements, and creating analytical categories.
+
+These skills are directly relevant to my MSDM CEP and my future professional interests in digital marketing, business analytics, and data-driven decision-making.
+
+# References
+
+- [Quarto RevealJS Documentation](https://quarto.org/docs/presentations/revealjs/)
+- [Quarto HTML Documents](https://quarto.org/docs/output-formats/html-basics.html)
+- [dplyr: Mutating Joins](https://dplyr.tidyverse.org/reference/mutate-joins.html)
+- [tidyr: pivot_longer](https://tidyr.tidyverse.org/reference/pivot_longer.html)
+- [dplyr: case_when](https://dplyr.tidyverse.org/reference/case_when.html)
+- Wickham, Hadley, Mine Cetinkaya-Rundel, and Garrett Grolemund. 2023. *R for Data Science*. 2nd ed. O'Reilly Media. https://r4ds.hadley.nz/
+
+# Appendix
+
+## Published RevealJS Presentation
+
+- [Case 31 Research Presentation](https://qianzhucpp.github.io/sandy-zhu-portfolio/presentation.html)
+- [Portfolio Website](https://qianzhucpp.github.io/sandy-zhu-portfolio/)
+- [Portfolio GitHub Repository](https://github.com/qianzhucpp/sandy-zhu-portfolio)
+
+## Reflection Report
+
+- [GitHub Repository](https://github.com/qianzhucpp/case31)
+- [Published M06 Reflection](https://qianzhucpp.github.io/case31/M06-Advanced-Data-Wrangling-Qian-Zhu.html)
