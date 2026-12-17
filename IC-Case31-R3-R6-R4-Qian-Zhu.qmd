@@ -1,0 +1,1400 @@
+---
+title: "Case 31 - Summary of Data Analysis"
+subtitle: "Research Questions R3, R6 and R4"
+author: "Qian Zhu"
+date: "December 10, 2026"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    embed-resources: true
+    code-fold: true
+execute:
+  warning: false
+  message: false
+editor: source
+---
+
+## Introduction
+
+This report examines members' attitudes toward employee proficiency, operational effectiveness, and differences in perceptions based on member residence at Employees Federal Credit Union (EFCU).
+
+The analysis builds on the previous data preparation, reliability analysis, and exploratory factor analysis.
+
+Based on the previous measurement assessment, Q3-Q6 are combined into an employee proficiency composite measure. The operational effectiveness items Q31-Q34 are analyzed individually.
+
+## Data Preparation
+
+```{r}
+#| label: setup
+
+library(tidyverse)
+library(haven)
+library(psych)
+library(gt)
+
+data <- read_sav("Case31_QZ_cleaned.sav")
+
+data <- data |>
+  mutate(
+    Att_Employee = rowMeans(
+      pick(q3:q6),
+      na.rm = FALSE
+    ),
+    Residence = factor(
+      as.numeric(q38),
+      levels = c(1, 2),
+      labels = c(
+        "Headquarters Area",
+        "Elsewhere"
+      )
+    )
+  )
+
+theme_set(theme_minimal(base_size = 14))
+```
+
+## Sample Overview
+
+```{r}
+#| label: tbl-residence
+#| tbl-cap: "Distribution of respondents by residence"
+
+data |>
+  count(Residence) |>
+  mutate(
+    Percentage = n / sum(n)
+  ) |>
+  gt() |>
+  fmt_percent(
+    columns = Percentage,
+    decimals = 1
+  )
+```
+
+The analysis uses the cleaned Case 31 dataset containing 128 survey respondents.
+
+## R3: Attitudes Toward Employee Proficiency
+
+**Research Question:** What are the members' attitudes and beliefs about the proficiencies of credit union employees?
+
+Based on the previous reliability and factor analyses, Q3-Q6 are combined into a composite measure named Att_Employee.
+
+### Descriptive Statistics
+
+```{r}
+#| label: tbl-r3-descriptive
+#| tbl-cap: "Descriptive statistics for employee proficiency"
+
+data |>
+  summarise(
+    N = sum(!is.na(Att_Employee)),
+    Mean = mean(Att_Employee, na.rm = TRUE),
+    Median = median(Att_Employee, na.rm = TRUE),
+    SD = sd(Att_Employee, na.rm = TRUE),
+    Minimum = min(Att_Employee, na.rm = TRUE),
+    Maximum = max(Att_Employee, na.rm = TRUE)
+  ) |>
+  gt() |>
+  fmt_number(
+    columns = -N,
+    decimals = 2
+  )
+```
+
+### Individual Employee Proficiency Items
+
+```{r}
+#| label: tbl-r3-items
+#| tbl-cap: "Mean ratings for individual employee proficiency items"
+
+employee_summary <- data |>
+  select(q3:q6) |>
+  pivot_longer(
+    everything(),
+    names_to = "Item",
+    values_to = "Rating"
+  ) |>
+  group_by(Item) |>
+  summarise(
+    N = sum(!is.na(Rating)),
+    Mean = mean(Rating, na.rm = TRUE),
+    SD = sd(Rating, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+employee_summary |>
+  gt() |>
+  fmt_number(
+    columns = c(Mean, SD),
+    decimals = 2
+  )
+```
+
+### Employee Proficiency Visualization
+
+```{r}
+#| label: fig-r3-employee
+#| fig-cap: "Mean ratings for employee proficiency items"
+#| fig-width: 8
+#| fig-height: 4.5
+
+employee_summary |>
+  ggplot(
+    aes(
+      x = Item,
+      y = Mean
+    )
+  ) +
+  geom_col(
+    fill = "#527A91",
+    width = 0.6
+  ) +
+  geom_hline(
+    yintercept = 3,
+    linetype = "dashed",
+    color = "gray40"
+  ) +
+  geom_text(
+    aes(label = round(Mean, 2)),
+    vjust = -0.5,
+    size = 5
+  ) +
+  scale_y_continuous(
+    limits = c(0, 5.5),
+    breaks = 0:5
+  ) +
+  labs(
+    x = "Questionnaire Item",
+    y = "Mean Rating"
+  ) +
+  theme_minimal(base_size = 14)
+```
+
+### One-Sample t-test
+
+The employee proficiency composite score is compared with the neutral midpoint of 3 on the five-point scale.
+
+```{r}
+#| label: r3-one-sample-test
+
+r3_test <- t.test(
+  data$Att_Employee,
+  mu = 3,
+  alternative = "two.sided"
+)
+
+r3_test
+```
+### Findings and Managerial Implications
+
+As shown in @tbl-r3-descriptive, members generally hold highly favorable attitudes toward the proficiency of credit union employees.
+
+The composite employee proficiency score is 4.21 out of 5, significantly above the neutral midpoint of 3 (t(127) = 22.95, p < .001, 95% CI [4.10, 4.31]).
+
+As illustrated in @fig-r3-employee, all four employee proficiency items receive favorable evaluations, with mean ratings ranging from 4.08 to 4.35.
+
+Q3 receives the highest evaluation (M = 4.35), followed by Q4 (M = 4.31). Q5 and Q6 receive slightly lower ratings (M = 4.08). Q6 also demonstrates the greatest variability in member responses.
+
+These findings suggest that employee proficiency represents an important perceived strength of EFCU.
+
+EFCU should maintain its employee service standards and investigate opportunities to improve the relatively lower-rated aspects of employee performance. Consistent employee training and regular member feedback may help strengthen service quality.
+
+## R6: Attitudes Toward Operational Effectiveness
+
+**Research Question:** What are the members' attitudes and beliefs about how effectively the credit union is operated?
+
+Based on the previous reliability and factor analyses, the operational effectiveness items are analyzed individually rather than combined into a composite measure.
+
+### Descriptive Statistics: Categorical Variables
+
+```{r}
+#| label: tbl-r6-categorical
+#| tbl-cap: "Members' perceptions of statement communication"
+
+categorical_summary <- tibble(
+  Measure = c(
+    "Statement Frequency: About Right",
+    "Statements Are Understandable",
+    "Accounts Are Confidential"
+  ),
+  Valid_N = c(
+    sum(!is.na(data$q9)),
+    sum(!is.na(data$q11)),
+    sum(!is.na(data$q12))
+  ),
+  Positive = c(
+    sum(data$q9 == 3, na.rm = TRUE),
+    sum(data$q11 == 1, na.rm = TRUE),
+    sum(data$q12 == 1, na.rm = TRUE)
+  )
+) |>
+  mutate(
+    Percentage = Positive / Valid_N
+  )
+
+categorical_summary |>
+  gt() |>
+  fmt_percent(
+    columns = Percentage,
+    decimals = 1
+  )
+```
+
+### Chi-Square Goodness-of-Fit Tests
+
+```{r}
+#| label: tbl-r6-chi-square
+#| tbl-cap: "Categorical responses compared with a 50% reference benchmark"
+
+categorical_summary <- categorical_summary |>
+  mutate(
+    Chi_Square = map2_dbl(
+      Positive, Valid_N,
+      function(x, n) {
+        unname(chisq.test(
+          c(x, n - x),
+          p = c(0.5, 0.5)
+        )$statistic)
+      }
+    ),
+    P_Value = map2_dbl(
+      Positive, Valid_N,
+      function(x, n) {
+        chisq.test(
+          c(x, n - x),
+          p = c(0.5, 0.5)
+        )$p.value
+      }
+    )
+  )
+
+categorical_summary |>
+  mutate(
+    P_Value = format.pval(
+      P_Value,
+      digits = 3,
+      eps = 0.001
+    )
+  ) |>
+  gt() |>
+  fmt_percent(
+    columns = Percentage,
+    decimals = 1
+  ) |>
+  fmt_number(
+    columns = Chi_Square,
+    decimals = 2
+  )
+```
+
+### Descriptive Statistics and One-Sample t-tests
+
+```{r}
+#| label: tbl-r6-metric
+#| tbl-cap: "Operational effectiveness ratings and one-sample t-tests"
+
+operation_variables <- c(
+  "q10r", "q31", "q32",
+  "q33", "q34", "q37r"
+)
+
+operation_names <- c(
+  "Statement Accuracy",
+  "Confidentiality",
+  "Promptness",
+  "Meeting Member Needs",
+  "Application Simplicity",
+  "Overall Rating"
+)
+
+test_values <- c(2.5, 3, 3, 3, 3, 3)
+
+r6_summary <- map_dfr(
+  seq_along(operation_variables),
+  function(i) {
+
+    x <- as.numeric(
+      data[[operation_variables[i]]]
+    )
+
+    result <- t.test(
+      x,
+      mu = test_values[i]
+    )
+
+    tibble(
+      Measure = operation_names[i],
+      N = sum(!is.na(x)),
+      Mean = mean(x, na.rm = TRUE),
+      SD = sd(x, na.rm = TRUE),
+      Test_Value = test_values[i],
+      t = unname(result$statistic),
+      df = unname(result$parameter),
+      P_Value = result$p.value
+    )
+  }
+)
+
+r6_summary |>
+  mutate(
+    P_Value = format.pval(
+      P_Value,
+      digits = 3,
+      eps = 0.001
+    )
+  ) |>
+  gt() |>
+  fmt_number(
+    columns = c(Mean, SD, Test_Value, t),
+    decimals = 2
+  )
+```
+
+### Operational Performance Visualization
+
+```{r}
+#| label: fig-r6-performance
+#| fig-cap: "Operational performance relative to scale midpoints"
+#| fig-width: 9
+#| fig-height: 5
+
+r6_summary |>
+  mutate(
+    Difference = Mean - Test_Value
+  ) |>
+  ggplot(
+    aes(
+      x = reorder(Measure, Difference),
+      y = Difference
+    )
+  ) +
+  geom_col(
+    fill = "#527A91",
+    width = 0.65
+  ) +
+  geom_hline(
+    yintercept = 0,
+    linetype = "dashed"
+  ) +
+  geom_text(
+    aes(label = round(Difference, 2)),
+    hjust = -0.2,
+    size = 4
+  ) +
+  coord_flip() +
+  scale_y_continuous(
+    expand = expansion(mult = c(0.05, 0.2))
+  ) +
+  labs(
+    x = NULL,
+    y = "Mean Difference from Scale Midpoint"
+  ) +
+  theme_minimal(base_size = 14)
+```
+
+### Findings and Managerial Implications
+
+As shown in @tbl-r6-categorical, members generally express favorable opinions about statement communication.
+
+Approximately 77.3% consider the statement frequency appropriate, while 97.7% find the statements understandable. Among valid responses, 69.8% believe their accounts are confidential.
+
+The positive response rates are significantly above the selected 50% reference benchmark (p < .001).
+
+As presented in @tbl-r6-metric and @fig-r6-performance, all six numerical measures are significantly above their respective comparison midpoints (p < .001).
+
+Statement accuracy receives a favorable evaluation (M = 3.47 out of 4). Confidentiality receives the highest rating among the four operational agreement items (M = 3.95), followed by promptness (M = 3.72), meeting member needs (M = 3.59), and application simplicity (M = 3.46).
+
+The overall credit union rating is 4.07 out of 5, indicating generally favorable member perceptions.
+
+EFCU should maintain its strengths in statement accuracy and service quality while simplifying application procedures and strengthening member confidence in account confidentiality.
+
+## R4: Differences Based on Member Residence
+
+**Research Question:** Are there any perceived differences in employee proficiency, awareness of services, and operational effectiveness between members who live in the headquarters area and members who live elsewhere?
+
+The analysis compares two independent groups of credit union members based on their residence.
+
+## R4a: Employee Proficiency by Residence
+
+### Descriptive Statistics
+
+```{r}
+#| label: tbl-r4a-descriptive
+#| tbl-cap: "Employee proficiency ratings by member residence"
+
+r4a_summary <- data |>
+  filter(!is.na(Residence)) |>
+  group_by(Residence) |>
+  summarise(
+    N = sum(!is.na(Att_Employee)),
+    Mean = mean(Att_Employee, na.rm = TRUE),
+    Median = median(Att_Employee, na.rm = TRUE),
+    SD = sd(Att_Employee, na.rm = TRUE),
+    SE = SD / sqrt(N),
+    .groups = "drop"
+  )
+
+r4a_summary |>
+  gt() |>
+  fmt_number(
+    columns = c(Mean, Median, SD, SE),
+    decimals = 3
+  )
+```
+
+### Visualization of Group Differences
+
+```{r}
+#| label: fig-r4a-comparison
+#| fig-cap: "Employee proficiency ratings by residence"
+#| fig-width: 8
+#| fig-height: 5
+
+data |>
+  filter(!is.na(Residence)) |>
+  ggplot(
+    aes(
+      x = Residence,
+      y = Att_Employee,
+      fill = Residence
+    )
+  ) +
+  geom_boxplot(
+    width = 0.5,
+    alpha = 0.8
+  ) +
+  stat_summary(
+    fun = mean,
+    geom = "point",
+    shape = 18,
+    size = 4
+  ) +
+  scale_fill_manual(
+    values = c("#527A91", "#C49A6C")
+  ) +
+  scale_y_continuous(
+    breaks = 1:5,
+    limits = c(1, 5.1)
+  ) +
+  labs(
+    x = "Member Residence",
+    y = "Employee Proficiency Score"
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(legend.position = "none")
+```
+
+### F-test for Equality of Variances
+
+```{r}
+#| label: r4a-variance-test
+
+r4a_variance <- var.test(
+  Att_Employee ~ Residence,
+  data = data
+)
+
+r4a_variance
+```
+
+### Independent-Samples t-test
+
+The null hypothesis states that the mean employee proficiency ratings are equal between members living in the headquarters area and those living elsewhere.
+
+Welch's independent-samples t-test is used because it does not require the assumption of equal population variances.
+
+```{r}
+#| label: r4a-t-test
+
+r4a_test <- t.test(
+  Att_Employee ~ Residence,
+  data = data,
+  alternative = "two.sided",
+  var.equal = FALSE
+)
+
+r4a_test
+```
+
+### Effect Size
+
+```{r}
+#| label: r4a-effect-size
+
+n1 <- r4a_summary$N[1]
+n2 <- r4a_summary$N[2]
+
+m1 <- r4a_summary$Mean[1]
+m2 <- r4a_summary$Mean[2]
+
+sd1 <- r4a_summary$SD[1]
+sd2 <- r4a_summary$SD[2]
+
+pooled_sd <- sqrt(
+  ((n1 - 1) * sd1^2 +
+   (n2 - 1) * sd2^2) /
+  (n1 + n2 - 2)
+)
+
+cohens_d <- (m1 - m2) / pooled_sd
+
+tibble(
+  Mean_Difference = m1 - m2,
+  Cohens_d = cohens_d
+) |>
+  gt() |>
+  fmt_number(
+    columns = everything(),
+    decimals = 3
+  )
+```
+### Findings and Managerial Implications
+
+As shown in @tbl-r4a-descriptive and @fig-r4a-comparison, members living in the headquarters area report slightly higher employee proficiency ratings (M = 4.28, SD = 0.58) than members living elsewhere (M = 4.14, SD = 0.61).
+
+However, the difference is not statistically significant (t(122.49) = 1.30, p = .196).
+
+The F-test does not provide evidence of unequal population variances (F = 0.90, p = .686). Welch's t-test is retained as a robust comparison method.
+
+The observed difference is relatively small (Cohen's d = 0.23), and both groups demonstrate favorable attitudes toward employee proficiency.
+
+These findings suggest that employee proficiency is a perceived strength across both residential groups.
+
+EFCU should maintain consistent employee service standards across geographic locations. The current evidence does not establish a need for different employee training strategies based solely on member residence.
+
+## R4b: Service Awareness by Residence
+
+This section examines whether awareness and usage of financial services differ between members living in the headquarters area and members living elsewhere.
+
+The service awareness variables (Q13r-Q26r) contain three ordered response categories:
+
+- 1 = Unaware
+- 2 = Aware but Have Not Used
+- 3 = Aware and Have Used
+
+### Data Preparation
+
+```{r}
+#| label: r4b-prepare
+
+awareness_variables <- paste0("q", 13:26, "r")
+
+service_labels <- setNames(
+  map_chr(
+    paste0("q", 13:26),
+    function(v) {
+      lab <- attr(data[[v]], "label")
+      if (is.null(lab)) v else lab
+    }
+  ),
+  awareness_variables
+)
+
+r4b_data <- data |>
+  select(
+    Residence,
+    all_of(awareness_variables)
+  ) |>
+  mutate(
+    across(
+      all_of(awareness_variables),
+      as.numeric
+    )
+  ) |>
+  pivot_longer(
+    cols = -Residence,
+    names_to = "Variable",
+    values_to = "Response"
+  ) |>
+  filter(
+    !is.na(Residence),
+    Response %in% 1:3
+  ) |>
+  mutate(
+    Service = unname(service_labels[Variable]),
+    Category = factor(
+      Response,
+      levels = 1:3,
+      labels = c(
+        "Unaware",
+        "Aware but Not Used",
+        "Aware and Used"
+      )
+    )
+  )
+```
+
+### Descriptive Statistics
+
+```{r}
+#| label: tbl-r4b-awareness
+#| tbl-cap: "Service awareness and usage by member residence"
+
+r4b_summary <- r4b_data |>
+  group_by(Variable, Service, Residence) |>
+  summarise(
+    N = n(),
+    Awareness = mean(Response >= 2),
+    Usage = mean(Response == 3),
+    Unaware = mean(Response == 1),
+    .groups = "drop"
+  )
+
+r4b_summary |>
+  gt() |>
+  fmt_percent(
+    columns = c(
+      Awareness,
+      Usage,
+      Unaware
+    ),
+    decimals = 1
+  )
+```
+
+### Cross-Tabulation
+
+```{r}
+#| label: tbl-r4b-crosstab
+#| tbl-cap: "Cross-tabulation of service awareness and residence"
+
+r4b_crosstab <- r4b_data |>
+  count(
+    Variable,
+    Service,
+    Residence,
+    Category,
+    .drop = FALSE
+  ) |>
+  group_by(Variable, Service, Residence) |>
+mutate(
+  Percentage = if (sum(n) > 0) {
+    n / sum(n)
+  } else {
+    NA_real_
+  }
+) |>
+  ungroup()
+
+r4b_crosstab |>
+  filter(!is.na(Percentage)) |>
+  select(
+    Variable,
+    Service,
+    Residence,
+    Category,
+    n,
+    Percentage
+  ) |>
+  gt() |>
+  fmt_percent(
+    columns = Percentage,
+    decimals = 1
+  )
+```
+
+### Chi-Square Tests of Independence
+
+Pearson's chi-square test is used to examine the relationship between member residence and service awareness categories.
+
+When expected cell frequencies are below five, Fisher's exact test is used as an alternative.
+
+```{r}
+#| label: tbl-r4b-tests
+#| tbl-cap: "Tests of association between residence and service awareness"
+
+set.seed(123)
+
+r4b_tests <- map_dfr(
+  awareness_variables,
+  function(v) {
+
+    temp <- r4b_data |>
+      filter(Variable == v)
+
+    tab <- table(
+      temp$Residence,
+      temp$Category
+    )
+
+    tab <- tab[
+      rowSums(tab) > 0,
+      colSums(tab) > 0,
+      drop = FALSE
+    ]
+
+    if (nrow(tab) < 2 || ncol(tab) < 2) {
+      return(
+        tibble(
+          Variable = v,
+          Service = unname(service_labels[v]),
+          Test = "Insufficient variation",
+          Statistic = NA_real_,
+          df = NA_real_,
+          Min_Expected = NA_real_,
+          P_Value = NA_real_
+        )
+      )
+    }
+
+    chi <- suppressWarnings(
+      chisq.test(tab, correct = FALSE)
+    )
+
+    use_fisher <- any(chi$expected < 5)
+
+    p <- if (use_fisher) {
+      fisher.test(
+        tab,
+        simulate.p.value = TRUE,
+        B = 10000
+      )$p.value
+    } else {
+      chi$p.value
+    }
+
+    tibble(
+      Variable = v,
+      Service = unname(service_labels[v]),
+      Test = if_else(
+        use_fisher,
+        "Fisher (Monte Carlo)",
+        "Pearson Chi-square"
+      ),
+      Statistic = if (use_fisher) {
+        NA_real_
+      } else {
+        unname(chi$statistic)
+      },
+      df = if (use_fisher) {
+        NA_real_
+      } else {
+        unname(chi$parameter)
+      },
+      Min_Expected = min(chi$expected),
+      P_Value = p
+    )
+  }
+) |>
+  mutate(
+    Adjusted_P = p.adjust(
+      P_Value,
+      method = "holm"
+    ),
+    Significant = case_when(
+      is.na(P_Value) ~ "Not tested",
+      Adjusted_P < 0.05 ~ "Yes",
+      TRUE ~ "No"
+    )
+  ) |>
+  arrange(P_Value)
+
+r4b_tests |>
+  mutate(
+    P_Value = format.pval(
+      P_Value,
+      digits = 3,
+      eps = 0.001
+    ),
+    Adjusted_P = format.pval(
+      Adjusted_P,
+      digits = 3,
+      eps = 0.001
+    )
+  ) |>
+  gt() |>
+  fmt_number(
+    columns = c(
+      Statistic,
+      Min_Expected
+    ),
+    decimals = 2
+  )
+```
+
+### Visualization of Service Awareness
+
+```{r}
+#| label: fig-r4b-awareness
+#| fig-cap: "Comparison of service awareness by residence"
+#| fig-width: 10
+#| fig-height: 8
+
+r4b_summary |>
+  ggplot(
+    aes(
+      x = Variable,
+      y = Awareness,
+      fill = Residence
+    )
+  ) +
+  geom_col(
+    position = "dodge",
+    width = 0.75
+  ) +
+  coord_flip() +
+  scale_y_continuous(
+    labels = scales::label_percent(),
+    limits = c(0, 1)
+  ) +
+  scale_fill_manual(
+    values = c(
+      "#527A91",
+      "#C49A6C"
+    )
+  ) +
+  labs(
+    x = "Financial Service",
+    y = "Awareness Rate",
+    fill = "Residence"
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(
+    legend.position = "bottom"
+  )
+```
+
+### Comparison of Awareness and Usage Rates
+
+```{r}
+#| label: tbl-r4b-comparison
+#| tbl-cap: "Differences in service awareness and usage rates"
+
+r4b_comparison <- r4b_summary |>
+  select(
+    Variable,
+    Service,
+    Residence,
+    Awareness,
+    Usage
+  ) |>
+  pivot_wider(
+    names_from = Residence,
+    values_from = c(
+      Awareness,
+      Usage
+    ),
+    names_sep = "_"
+  ) |>
+  mutate(
+    Awareness_Gap =
+      `Awareness_Headquarters Area` -
+      Awareness_Elsewhere,
+    Usage_Gap =
+      `Usage_Headquarters Area` -
+      Usage_Elsewhere
+  ) |>
+  arrange(desc(abs(Awareness_Gap)))
+
+r4b_comparison |>
+  gt() |>
+  fmt_percent(
+    columns = -c(Variable, Service),
+    decimals = 1
+  )
+```
+### Findings and Managerial Implications
+
+As shown in @tbl-r4b-comparison and @fig-r4b-awareness, members living in the headquarters area and those living elsewhere demonstrate broadly similar patterns of financial service awareness and usage.
+
+The largest observed awareness difference concerns Master credit cards, with an awareness rate of 82.5% among headquarters-area members and 93.0% among members living elsewhere.
+
+Regular share accounts demonstrate higher awareness among headquarters-area members (40.4%) than among members living elsewhere (31.0%).
+
+Members living elsewhere also demonstrate higher awareness of late model car loans and household goods loans.
+
+However, as reported in @tbl-r4b-tests, none of the 14 service awareness and usage distributions differ significantly by residence at the .05 significance level. The conclusions remain unchanged after Holm adjustment for multiple comparisons.
+
+Both residential groups demonstrate 100% awareness of line of credit loans. In contrast, awareness of regular share accounts and IRA loans remains relatively low across both groups.
+
+These findings suggest that EFCU should prioritize product-specific marketing strategies rather than geographic segmentation alone.
+
+Educational campaigns for less familiar financial products may benefit members in both residential groups. Further research may help determine whether the observed descriptive differences represent meaningful marketing opportunities.
+
+## R4c: Operational Effectiveness by Residence
+
+This section examines whether members' perceptions of operational effectiveness differ between those living in the headquarters area and those living elsewhere.
+
+Based on the previous reliability and factor analyses, operational effectiveness items are analyzed individually.
+
+### Descriptive Statistics for Metric Variables
+
+```{r}
+#| label: tbl-r4c-descriptive
+#| tbl-cap: "Operational effectiveness ratings by residence"
+
+r4c_variables <- c(
+  "q10r", "q31", "q32",
+  "q33", "q34", "q37r"
+)
+
+r4c_labels <- setNames(
+  c(
+    "Statement Accuracy",
+    "Confidentiality",
+    "Promptness",
+    "Meeting Member Needs",
+    "Application Simplicity",
+    "Overall Rating"
+  ),
+  r4c_variables
+)
+
+r4c_metric_data <- data |>
+  select(
+    Residence,
+    all_of(r4c_variables)
+  ) |>
+  mutate(
+    across(
+      all_of(r4c_variables),
+      as.numeric
+    )
+  ) |>
+  pivot_longer(
+    cols = -Residence,
+    names_to = "Variable",
+    values_to = "Rating"
+  ) |>
+  filter(
+    !is.na(Residence),
+    !is.na(Rating)
+  ) |>
+  mutate(
+    Measure = unname(r4c_labels[Variable])
+  )
+
+r4c_metric_summary <- r4c_metric_data |>
+  group_by(
+    Variable,
+    Measure,
+    Residence
+  ) |>
+  summarise(
+    N = n(),
+    Mean = mean(Rating),
+    SD = sd(Rating),
+    .groups = "drop"
+  )
+
+r4c_metric_summary |>
+  gt() |>
+  fmt_number(
+    columns = c(Mean, SD),
+    decimals = 3
+  )
+```
+
+### Independent-Samples t-tests
+
+Welch's independent-samples t-tests are used to compare operational ratings between the two residential groups.
+
+```{r}
+#| label: tbl-r4c-t-tests
+#| tbl-cap: "Independent-samples t-tests for operational effectiveness"
+
+r4c_metric_tests <- map_dfr(
+  r4c_variables,
+  function(v) {
+
+    temp <- r4c_metric_data |>
+      filter(Variable == v)
+
+    result <- t.test(
+      Rating ~ Residence,
+      data = temp,
+      var.equal = FALSE
+    )
+
+    tibble(
+      Variable = v,
+      Measure = unname(r4c_labels[v]),
+      Headquarters_Mean =
+        unname(result$estimate[1]),
+      Elsewhere_Mean =
+        unname(result$estimate[2]),
+      Difference =
+        unname(result$estimate[1] -
+               result$estimate[2]),
+      t = unname(result$statistic),
+      df = unname(result$parameter),
+      P_Value = result$p.value
+    )
+  }
+) |>
+  mutate(
+    Adjusted_P = p.adjust(
+      P_Value,
+      method = "holm"
+    )
+  )
+
+r4c_metric_tests |>
+  gt() |>
+  fmt_number(
+    columns = c(
+      Headquarters_Mean,
+      Elsewhere_Mean,
+      Difference,
+      t,
+      df,
+      P_Value,
+      Adjusted_P
+    ),
+    decimals = 3
+  )
+```
+
+### Visualization of Operational Ratings
+
+```{r}
+#| label: fig-r4c-metric
+#| fig-cap: "Operational effectiveness ratings by residence"
+#| fig-width: 9
+#| fig-height: 6
+
+r4c_metric_summary |>
+  ggplot(
+    aes(
+      x = Measure,
+      y = Mean,
+      fill = Residence
+    )
+  ) +
+  geom_col(
+    position = position_dodge(width = 0.8),
+    width = 0.7
+  ) +
+  coord_flip() +
+  scale_fill_manual(
+    values = c(
+      "#527A91",
+      "#C49A6C"
+    )
+  ) +
+  scale_y_continuous(
+    limits = c(0, 5),
+    breaks = 0:5
+  ) +
+  labs(
+    x = NULL,
+    y = "Mean Rating",
+    fill = "Residence"
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(
+    legend.position = "bottom"
+  )
+```
+
+Statement accuracy is measured on a four-point scale, while the other numerical measures use five-point scales. Group comparisons are therefore interpreted within each measure.
+
+### Categorical Variables
+
+Statement frequency, statement understandability, and account confidentiality are evaluated using positive and non-positive response categories.
+
+```{r}
+#| label: r4c-categorical-prepare
+
+r4c_categorical <- data |>
+  transmute(
+    Residence,
+    Statement_Frequency = case_when(
+      is.na(q9) ~ NA_real_,
+      q9 == 3 ~ 1,
+      TRUE ~ 0
+    ),
+    Statement_Understandability = case_when(
+      is.na(q11) ~ NA_real_,
+      q11 == 1 ~ 1,
+      TRUE ~ 0
+    ),
+    Account_Confidentiality = case_when(
+      is.na(q12) ~ NA_real_,
+      q12 == 1 ~ 1,
+      TRUE ~ 0
+    )
+  ) |>
+  pivot_longer(
+    cols = -Residence,
+    names_to = "Measure",
+    values_to = "Positive"
+  ) |>
+  filter(
+    !is.na(Residence),
+    !is.na(Positive)
+  )
+```
+
+### Cross-Tabulation and Positive Response Rates
+
+```{r}
+#| label: tbl-r4c-categorical
+#| tbl-cap: "Positive operational responses by residence"
+
+r4c_categorical_summary <- r4c_categorical |>
+  group_by(Measure, Residence) |>
+  summarise(
+    N = n(),
+    Positive_N = sum(Positive == 1),
+    Other_N = sum(Positive == 0),
+    Positive_Rate = mean(Positive == 1),
+    .groups = "drop"
+  )
+
+r4c_categorical_summary |>
+  gt() |>
+  fmt_percent(
+    columns = Positive_Rate,
+    decimals = 1
+  )
+```
+
+### Chi-Square Tests of Independence
+
+Fisher's exact test is used when expected cell frequencies are below five.
+
+```{r}
+#| label: tbl-r4c-categorical-tests
+#| tbl-cap: "Association between residence and categorical operational evaluations"
+
+r4c_categorical_tests <- map_dfr(
+  unique(r4c_categorical$Measure),
+  function(v) {
+
+    temp <- r4c_categorical |>
+      filter(Measure == v)
+
+    tab <- table(
+      temp$Residence,
+      temp$Positive
+    )
+
+    if (nrow(tab) < 2 || ncol(tab) < 2) {
+      return(tibble(
+        Measure = v,
+        Test = "Insufficient variation",
+        Chi_Square = NA_real_,
+        Min_Expected = NA_real_,
+        P_Value = NA_real_
+      ))
+    }
+
+    chi <- suppressWarnings(
+      chisq.test(
+        tab,
+        correct = FALSE
+      )
+    )
+
+    use_fisher <- any(
+      chi$expected < 5
+    )
+
+    p <- if (use_fisher) {
+      fisher.test(tab)$p.value
+    } else {
+      chi$p.value
+    }
+
+    tibble(
+      Measure = v,
+      Test = if_else(
+        use_fisher,
+        "Fisher Exact Test",
+        "Pearson Chi-square"
+      ),
+      Chi_Square = if (use_fisher) {
+        NA_real_
+      } else {
+        unname(chi$statistic)
+      },
+      Min_Expected = min(chi$expected),
+      P_Value = p
+    )
+  }
+) |>
+  mutate(
+    Adjusted_P = p.adjust(
+      P_Value,
+      method = "holm"
+    )
+  )
+
+r4c_categorical_tests |>
+  gt() |>
+  fmt_number(
+    columns = c(
+      Chi_Square,
+      Min_Expected,
+      P_Value,
+      Adjusted_P
+    ),
+    decimals = 3
+  )
+```
+
+### Visualization of Categorical Responses
+
+```{r}
+#| label: fig-r4c-categorical
+#| fig-cap: "Positive operational response rates by residence"
+#| fig-width: 9
+#| fig-height: 4.5
+
+r4c_categorical_summary |>
+  mutate(
+    Measure = str_replace_all(
+      Measure, "_", " "
+    )
+  ) |>
+  ggplot(
+    aes(
+      x = Measure,
+      y = Positive_Rate,
+      fill = Residence
+    )
+  ) +
+  geom_col(
+    position = "dodge",
+    width = 0.7
+  ) +
+  coord_flip() +
+  scale_y_continuous(
+    labels = scales::label_percent(),
+    limits = c(0, 1)
+  ) +
+  scale_fill_manual(
+    values = c(
+      "#527A91",
+      "#C49A6C"
+    )
+  ) +
+  labs(
+    x = NULL,
+    y = "Positive Response Rate",
+    fill = "Residence"
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(
+    legend.position = "bottom"
+  )
+```
+### Findings and Managerial Implications
+
+As shown in @tbl-r4c-descriptive and @fig-r4c-metric, members living in the headquarters area and those living elsewhere generally report similar perceptions of operational effectiveness.
+
+Both groups provide favorable overall evaluations of the credit union, with mean ratings of 4.02 and 4.10, respectively.
+
+The largest observed difference among the numerical measures concerns application simplicity. Members living in the headquarters area report lower ratings (M = 3.28) than members living elsewhere (M = 3.61).
+
+This difference is statistically significant before adjustment for multiple comparisons (t(94.2) = -2.28, p = .025). However, it is no longer statistically significant after Holm adjustment (adjusted p = .149).
+
+Therefore, the difference should be interpreted as an exploratory finding rather than conclusive evidence of a geographic difference.
+
+As shown in @tbl-r4c-categorical and @fig-r4c-categorical, both groups generally consider statement frequency appropriate and statements understandable.
+
+Account confidentiality receives a lower positive response rate among headquarters-area members (63.3%) than among members living elsewhere (75.4%). However, this difference is not statistically significant (chi-square = 1.85, p = .173).
+
+Overall, none of the operational effectiveness comparisons remain statistically significant after adjustment for multiple comparisons.
+
+EFCU should maintain consistent operational standards across geographic locations while investigating potential difficulties associated with loan application procedures, particularly among headquarters-area members.
+
+Further member feedback may help determine whether the observed differences reflect meaningful service improvement opportunities.
+
+## Executive Summary
+
+This study evaluates employee proficiency, operational effectiveness, and geographic differences in member perceptions at Employees Federal Credit Union.
+
+The analysis is based on 128 survey respondents, including 57 members living in the headquarters area and 71 members living elsewhere.
+
+### Summary of Research Findings
+
+| Research Question | Key Findings |
+|:---|:---|
+| R3: Employee Proficiency | Members report highly favorable employee evaluations, with a composite mean of 4.21 out of 5. |
+| R6: Operational Effectiveness | Members generally evaluate operational performance positively, although application simplicity offers opportunities for improvement. |
+| R4a: Employee Proficiency by Residence | Headquarters-area members provide slightly higher employee ratings, but the difference is not statistically significant. |
+| R4b: Service Awareness by Residence | None of the 14 financial service awareness and usage distributions differ significantly by residence. |
+| R4c: Operational Effectiveness by Residence | Application simplicity shows an exploratory geographic difference, but no comparisons remain significant after Holm adjustment. |
+
+## Strategic Recommendations
+
+### Maintain Employee Service Quality
+
+Employee proficiency represents an important perceived strength of EFCU. The organization should maintain employee training, service standards, and regular performance evaluations.
+
+### Improve Loan Application Procedures
+
+Application simplicity receives relatively lower evaluations than other operational measures.
+
+EFCU should review its application procedures, identify unnecessary steps, and collect feedback from members who have applied for financial products.
+
+### Strengthen Financial Product Awareness
+
+Regular share accounts and IRA loans demonstrate relatively low awareness across both residential groups.
+
+EFCU should develop targeted educational campaigns and communicate product benefits more clearly.
+
+### Maintain Consistent Geographic Service Standards
+
+The analysis does not provide strong evidence supporting different service strategies based solely on member residence.
+
+EFCU should maintain consistent service quality across geographic locations while monitoring potential differences in member experiences.
+
+### Strengthen Member Confidence
+
+Clear communication about financial information confidentiality and account security may help strengthen member trust.
+
+## Research Limitations
+
+- The analysis is based on a sample of 128 respondents.
+- Missing responses are excluded from the relevant statistical analyses.
+- Individual Likert-type items are treated as approximately interval variables for the t-tests.
+- Some categorical comparisons contain small expected cell frequencies and therefore require Fisher's exact tests.
+- Multiple comparisons increase the probability of Type I errors. Holm adjustment is applied to reduce this risk.
+- Non-significant results do not establish that the residential groups are identical.
+- The findings are based on observational survey data and do not establish causal relationships.
+
+## Conclusion
+
+The findings indicate that EFCU demonstrates favorable employee proficiency and operational effectiveness.
+
+Employee proficiency represents a consistent perceived strength across both residential groups.
+
+Although descriptive differences exist in financial service awareness and operational evaluations, the statistical analyses do not provide sufficient evidence of systematic geographic differences.
+
+The organization should prioritize maintaining employee service quality, improving application simplicity, increasing awareness of less familiar financial products, and strengthening member confidence.
+
+These recommendations provide a foundation for subsequent hypothesis testing and strategic decision-making.
+
+## References
+
+- Case 31: Employees Federal Credit Union.
+- Exhibit 31.1: EFCU Member Opinion Survey.
+- Exhibit 31.2: Codes for Questionnaire.
+- IC10-2-1: Data Preparation with Case 31.
+- IC10-2-2: Data Analysis Table.
+- IC11-2: Summary of Data Analysis for R1, R2, R5 and R6.
+- Case 31: Reliability and Factor Analysis for R3 and R6.
+
+## Appendix
+
+### GitHub Pages
+
+[View Published R3, R6 and R4 Analysis Report](https://qianzhucpp.github.io/case31/IC-Case31-R3-R6-R4-Qian-Zhu.html)
+
+### GitHub Repository
+
+[View Case 31 GitHub Repository](https://github.com/qianzhucpp/case31)
+
+### Previous Reports
+
+[Data Preparation](https://qianzhucpp.github.io/case31/IC10-2-1-Data-Preparation-Case31.html)
+
+[Summary of Data Analysis for R1, R2, R5 and R6](https://qianzhucpp.github.io/case31/IC11-2-Case31-Summary-Qian-Zhu.html)
+
+[Reliability and Factor Analysis](https://qianzhucpp.github.io/case31/IC-Case31-Reliability-Factor-Analysis-Qian-Zhu.html)
