@@ -1,0 +1,758 @@
+---
+title: "Reflection on Introduction to Data Science in R"
+subtitle: "M02 | Reproducibility, Literate Programming and Data Science"
+author: "Qian (Sandy) Zhu"
+date: today
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-title: "Table of Contents"
+    toc-depth: 4
+    toc-expand: 2
+    number-sections: true
+    code-link: true
+    code-tools: true
+    code-fold: true
+    code-overflow: wrap
+    code-line-numbers: true
+    smooth-scroll: true
+    embed-resources: true
+editor: visual
+execute:
+  freeze: auto
+  echo: true
+  warning: false
+  message: false
+---
+
+```{=html}
+<style>
+h1, h2, h3 {
+  color: #705B49;
+}
+h1 {
+  border-bottom: 2px solid #DDD5CB;
+  padding-bottom: 10px;
+}
+.prompt {
+  background-color: #F5F1EB;
+  border-left: 4px solid #A89583;
+  padding: 16px;
+  margin-bottom: 20px;
+  border-radius: 4px;
+}
+</style>
+```
+
+# Introduction
+
+This reflection summarizes my understanding of reproducible data science, literate programming, Quarto, and the R programming ecosystem.
+
+As a graduate student in the MS Digital Marketing program, I am particularly interested in how these tools can support marketing research, business analytics, and professional communication.
+
+Throughout this report, I connect the concepts introduced in the module to my coursework, professional portfolio website, and Culminating Experience Project (CEP).
+
+# Reproducible Data Science
+
+## Prompt 1: Reproducibility and Literate Coding
+
+::: {.prompt}
+Summarize new things you learned in this module about reproducible data science and literate coding.
+:::
+
+One of the most important concepts I learned is that data science involves more than producing statistical results. It also requires documenting how those results were generated.
+
+**Reproducible data science** refers to the ability to obtain consistent computational results using the same data, analytical procedures, and appropriate software environment.
+
+Previously, I was more familiar with organizing information in spreadsheets and preparing reports separately from the original data analysis. Although these methods are convenient, they can make it difficult to trace how particular results were obtained.
+
+Literate programming provides a different approach by combining:
+
+- Written explanations.
+- Research objectives.
+- Data preparation procedures.
+- Analytical code.
+- Statistical outputs.
+- Tables and visualizations.
+- Interpretation and conclusions.
+
+Instead of maintaining separate documents for each component, researchers can integrate them into a single reproducible report.
+
+## Traditional versus Reproducible Workflow
+
+| Dimension | Traditional Workflow | Reproducible Workflow |
+|:---|:---|:---|
+| Data preparation | Often manual | Documented in code |
+| Statistical analysis | Separate software outputs | Integrated analytical code |
+| Report updates | Manual revisions | Re-rendering the document |
+| Documentation | May be incomplete | Embedded explanations |
+| Error tracking | Difficult to trace | More transparent |
+| Collaboration | Multiple file versions | Version-controlled source files |
+
+## Example of Literate Programming
+
+The following example demonstrates how marketing performance metrics can be calculated directly within a Quarto document.
+
+```{r}
+# Create hypothetical marketing data
+
+campaigns <- data.frame(
+  Campaign = c("A", "B", "C"),
+  Views = c(5000, 8000, 3500),
+  Likes = c(250, 420, 180),
+  Comments = c(30, 65, 25)
+)
+
+campaigns$Interactions <-
+  campaigns$Likes + campaigns$Comments
+
+campaigns$Engagement_Rate <-
+  campaigns$Interactions /
+  campaigns$Views * 100
+
+print(campaigns)
+```
+
+The total number of views across the three hypothetical campaigns is **`r format(sum(campaigns$Views), big.mark = ",")`**.
+
+The total number of interactions is **`r sum(campaigns$Interactions)`**.
+
+These values are calculated directly from the data rather than manually entered into the narrative.
+
+::: {.callout-tip}
+## Key Learning
+
+When the underlying data change, the calculations and narrative can be updated by rendering the document again.
+
+This reduces repetitive manual work and helps maintain consistency between analytical results and written interpretations.
+:::
+
+## Application to Marketing Research
+
+In my marketing research coursework, I have worked with survey data, social media metrics, regression models, and structural equation models.
+
+A reproducible workflow allows me to document the entire process, including data cleaning, variable transformation, model specification, and interpretation.
+
+This is particularly important when multiple researchers collaborate on a project or when an analysis needs to be updated later.
+
+# Quarto and Professional Applications
+
+## Prompt 2: Quarto in My Studies and Career
+
+::: {.prompt}
+Summarize the instructor's lecture about Quarto that you found impressive. Do you see yourself using Quarto every day for your job or study, like taking notes in your class or preparing a presentation?
+:::
+
+The feature of Quarto that I find most impressive is its ability to combine technical analysis and professional communication within the same authoring environment.
+
+Quarto is not limited to producing statistical reports. It also supports presentations, dashboards, websites, books, and other forms of digital publishing.
+
+As someone interested in both creative design and marketing analytics, I appreciate the flexibility of combining analytical functionality with visual customization.
+
+## Quarto Output Formats
+
+::: {.panel-tabset}
+
+### HTML Reports
+
+HTML reports can integrate:
+
+- Written narratives.
+- Statistical analysis.
+- Interactive tables.
+- Data visualizations.
+- Navigation menus.
+- Cross-references.
+- Collapsible code.
+
+This format is particularly useful for research assignments and analytical reports.
+
+### RevealJS Presentations
+
+RevealJS allows researchers to create web-based presentations that include:
+
+- Reproducible charts.
+- Mathematical equations.
+- Incremental content.
+- Speaker notes.
+- Custom CSS and SCSS styling.
+
+It is especially useful when presentations need to be updated as new analytical results become available.
+
+### Websites
+
+Quarto websites can organize multiple documents into a professional online portfolio.
+
+A website may include:
+
+- Professional biographies.
+- Research projects.
+- Marketing case studies.
+- Analytical dashboards.
+- Resumes.
+- Technical demonstrations.
+
+### Dashboards
+
+Quarto dashboards can present multiple business metrics within a structured visual interface.
+
+They are useful for communicating marketing performance, customer behavior, and operational information to business stakeholders.
+
+:::
+
+## My Professional Portfolio
+
+I have applied Quarto to the development of my professional portfolio website.
+
+The website brings together my digital marketing projects, marketing analytics experience, resume, research presentation, and technical projects.
+
+[Visit My Professional Portfolio](https://qianzhucpp.github.io/sandy-zhu-portfolio/)
+
+This experience demonstrates that Quarto can be used for professional communication beyond traditional academic assignments.
+
+## Potential Everyday Applications
+
+| Activity | Potential Quarto Application |
+|:---|:---|
+| Class notes | Organized and searchable learning materials |
+| Literature reviews | Structured research summaries |
+| Marketing reports | Reproducible analytical documents |
+| Client presentations | Data-driven RevealJS slides |
+| Portfolio development | Professional websites |
+| Performance monitoring | Marketing dashboards |
+
+I see myself using Quarto regularly for research, analytical assignments, and professional reporting.
+
+However, I would still use traditional design software or PowerPoint when a project requires highly customized visual compositions or collaboration with individuals who are unfamiliar with programming.
+
+# The Reproducibility Crisis
+
+## Prompt 3: Reproducibility in Marketing Research
+
+::: {.prompt}
+Summarize the video presentation about reproducibility crisis. What do you think about reproducible crisis in your field? How can Quarto help address the concerns you have about reproducibility in the line of your work?
+:::
+
+The reproducibility crisis concerns the difficulty of reproducing or independently confirming some published scientific findings.
+
+Important issues associated with this problem include incomplete methodological documentation, unavailable data, selective reporting, insufficient statistical power, and analytical decisions that are not transparently disclosed.
+
+Reproducibility and replicability are related but distinct concepts.
+
+| Concept | Meaning |
+|:---|:---|
+| Reproducibility | Obtaining consistent computational results using the same data and procedures |
+| Replicability | Obtaining consistent findings in a new study using newly collected data |
+
+A study can be computationally reproducible without necessarily producing the same findings in a different population or research setting.[^1]
+
+[^1]: See the National Academies of Sciences, Engineering, and Medicine (2019), *Reproducibility and Replicability in Science*.
+
+## Concerns in Marketing Research
+
+I believe reproducibility is particularly important in marketing because research findings can influence significant business decisions.
+
+Potential problems include:
+
+- Selectively reporting successful marketing campaigns.
+- Using inconsistent definitions of engagement.
+- Excluding observations without documenting the reasons.
+- Changing statistical models after examining the results.
+- Confusing correlation with causation.
+- Reporting significant findings while ignoring unsuccessful hypotheses.
+- Failing to document data transformations.
+
+For example, a company may report that influencer marketing increased sales without adequately considering seasonality, promotional activities, or other marketing channels.
+
+Without access to the analytical procedures, it can be difficult to evaluate whether the conclusion is justified.
+
+## Application to My CEP
+
+My MSDM Culminating Experience Project focuses on Avenue Shabu, a restaurant business.
+
+The project involves analyzing marketing activities and business performance using information from multiple sources, including Instagram and restaurant sales records.
+
+One reproducibility concern is that these sources may use different reporting periods, definitions, and aggregation methods.
+
+For example, missing Instagram records should not automatically be interpreted as zero engagement.
+
+Similarly, an increase in sales following an influencer campaign does not necessarily establish that the campaign caused the increase.
+
+## Reproducible Research Workflow
+
+```{mermaid}
+flowchart TD
+    A[Research Question]
+    B[Data Collection]
+    C[Documented Data Cleaning]
+    D[Reproducible Analysis]
+    E[Results and Interpretation]
+    F[Version-Controlled Report]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+```
+
+Quarto can help address reproducibility concerns by keeping analytical code, explanations, and outputs together.
+
+GitHub can provide additional transparency through version control and documentation of changes.
+
+::: {.callout-important}
+## Reproducibility Is Not a Guarantee of Validity
+
+A report can be perfectly reproducible and still contain an inappropriate statistical model or incorrect research assumptions.
+
+Quarto improves transparency, but researchers remain responsible for data quality, methodological decisions, and interpretation.
+:::
+
+Confidential business data should also be protected. Reproducibility does not require publishing private client records publicly.
+
+# The Tidyverse Ecosystem
+
+## Prompt 4: What Can I Do with R?
+
+::: {.prompt}
+Summarize what you learned in this module about the Tidyverse ecosystem in R. What can you do with R?
+:::
+
+The Tidyverse is a collection of R packages designed around consistent principles of data organization, transformation, and visualization.
+
+One of its main advantages is that different packages can work together within a coherent analytical workflow.
+
+Rather than manually performing each data transformation in a spreadsheet, researchers can document their operations through readable and reproducible code.
+
+## Important Tidyverse Packages
+
+| Package | Primary Function | Marketing Application |
+|:---|:---|:---|
+| `ggplot2` | Data visualization | Campaign performance charts |
+| `dplyr` | Data manipulation | Sales and customer summaries |
+| `tidyr` | Data reshaping | Organizing engagement metrics |
+| `readr` | Reading data files | Importing marketing CSV files |
+| `tibble` | Modern data frames | Organizing analytical datasets |
+| `purrr` | Functional programming | Repeating analytical procedures |
+| `stringr` | Text manipulation | Cleaning campaign descriptions |
+| `forcats` | Categorical variables | Organizing customer segments |
+| `lubridate` | Date and time operations | Analyzing daily sales trends |
+
+## Data Wrangling Example
+
+```{r}
+library(tidyverse)
+
+marketing_data <- tibble(
+  Channel = c(
+    "Instagram",
+    "Instagram",
+    "Email",
+    "Email",
+    "Paid Advertising",
+    "Paid Advertising"
+  ),
+  Views = c(
+    5000, 8000,
+    2000, 2500,
+    6500, 7200
+  ),
+  Interactions = c(
+    280, 485,
+    120, 180,
+    320, 390
+  )
+)
+
+print(marketing_data)
+```
+
+The dataset contains hypothetical marketing observations from three communication channels.
+
+Using `dplyr`, the observations can be summarized by marketing channel.
+
+```{r}
+#| label: tbl-channel-summary
+#| tbl-cap: "Illustrative marketing performance by channel"
+
+channel_summary <- marketing_data |>
+  group_by(Channel) |>
+  summarise(
+    Total_Views = sum(Views),
+    Total_Interactions = sum(Interactions),
+    Engagement_Rate =
+      Total_Interactions / Total_Views * 100,
+    .groups = "drop"
+  )
+
+knitr::kable(
+  channel_summary,
+  digits = 2
+)
+```
+
+As shown in @tbl-channel-summary, multiple observations can be summarized into interpretable channel-level performance metrics.
+
+## Data Visualization
+
+```{r}
+#| label: fig-channel-engagement
+#| fig-cap: "Engagement rate by marketing channel using hypothetical data"
+#| fig-width: 8
+#| fig-height: 4.5
+#| echo: false
+
+ggplot(
+  channel_summary,
+  aes(
+    x = reorder(Channel, Engagement_Rate),
+    y = Engagement_Rate
+  )
+) +
+  geom_col(
+    fill = "#527A91",
+    width = 0.65
+  ) +
+  geom_text(
+    aes(
+      label = sprintf(
+        "%.2f%%",
+        Engagement_Rate
+      )
+    ),
+    hjust = -0.15
+  ) +
+  coord_flip() +
+  scale_y_continuous(
+    expand = expansion(
+      mult = c(0, 0.20)
+    )
+  ) +
+  labs(
+    title = "Marketing Channel Performance",
+    subtitle = "Illustrative data",
+    x = NULL,
+    y = "Engagement Rate (%)"
+  ) +
+  theme_minimal(base_size = 13)
+```
+
+@fig-channel-engagement demonstrates how the results of a data transformation can be converted directly into a professional visualization.
+
+The data are hypothetical and do not represent actual findings from my CEP.
+
+## Broader Capabilities of R
+
+Beyond data wrangling and visualization, R can support:
+
+- Exploratory data analysis.
+- Hypothesis testing.
+- Multiple regression.
+- Logistic regression.
+- Factor analysis.
+- Structural equation modeling.
+- Customer segmentation.
+- Time-series analysis.
+- Predictive modeling.
+- Automated reporting.
+
+These capabilities make R particularly valuable for marketing research and business analytics.
+
+# Additional R Packages
+
+## Prompt 5: Packages Relevant to My Career
+
+::: {.prompt}
+Refer to the video introducing two 20 packages. Among the various packages introduced, choose two packages beyond the Tidyverse ecosystem, base R, and Quarto that could enhance your job/career. Tell me why you think so.
+:::
+
+Two packages outside the Tidyverse ecosystem that I consider particularly valuable for my professional development are `lavaan` and `psych`.
+
+Both packages are relevant to marketing research involving consumer attitudes, behavioral intentions, survey measurement, and theoretical relationships.
+
+## Package 1: lavaan
+
+### Purpose
+
+The `lavaan` package supports latent variable analysis and structural equation modeling.
+
+Its capabilities include:
+
+- Confirmatory factor analysis.
+- Structural equation modeling.
+- Path analysis.
+- Mediation analysis.
+- Multiple-group analysis.
+- Measurement invariance testing.
+
+### Career Relevance
+
+Marketing researchers frequently study constructs that cannot be directly observed, such as customer satisfaction, brand trust, perceived service quality, and customer loyalty.
+
+These constructs are often measured using multiple questionnaire items.
+
+The `lavaan` package allows researchers to evaluate measurement structures and investigate relationships among latent constructs.
+
+### Example Code
+
+```{r}
+#| eval: false
+
+library(lavaan)
+
+model <- '
+  Satisfaction =~ sat1 + sat2 + sat3
+  Loyalty =~ loy1 + loy2 + loy3
+
+  Loyalty ~ Satisfaction
+'
+
+fit <- sem(
+  model,
+  data = survey_data
+)
+
+summary(
+  fit,
+  fit.measures = TRUE,
+  standardized = TRUE
+)
+```
+
+This code illustrates how customer satisfaction and loyalty could be represented as latent variables.
+
+It is not executed because the example requires a separate survey dataset.
+
+In my previous Case 31 coursework, I used lavaan to evaluate measurement models and structural relationships.
+
+That experience helped me understand why measurement quality must be assessed before interpreting theoretical relationships.
+
+## Package 2: psych
+
+### Purpose
+
+The `psych` package provides tools for psychological measurement and multivariate analysis.
+
+Its capabilities include:
+
+- Descriptive statistics.
+- Reliability analysis.
+- Exploratory factor analysis.
+- Correlation analysis.
+- Questionnaire assessment.
+- Scale development.
+
+### Career Relevance
+
+Consumer research frequently involves questionnaires measuring attitudes, perceptions, motivations, and behavioral intentions.
+
+Before combining questionnaire items into a composite score, researchers need to evaluate whether the items provide consistent and meaningful measurement.
+
+The psych package can support this preliminary assessment.
+
+### Example Code
+
+```{r}
+#| eval: false
+
+library(psych)
+
+satisfaction_items <- survey_data[
+  , c("sat1", "sat2", "sat3")
+]
+
+psych::alpha(satisfaction_items)
+
+psych::describe(satisfaction_items)
+```
+
+This example illustrates how researchers could examine internal consistency and descriptive statistics for customer satisfaction items.
+
+The code is illustrative and is not executed because the survey dataset is not included.
+
+## Comparison of the Two Packages
+
+| Dimension | lavaan | psych |
+|:---|:---|:---|
+| Main Focus | Latent variable modeling | Psychometric assessment |
+| Reliability Analysis | Model-based approaches | Scale reliability |
+| Factor Analysis | Confirmatory | Primarily exploratory |
+| Structural Relationships | Supported | Not its primary focus |
+| Marketing Application | Testing theoretical models | Developing and evaluating scales |
+
+::: {.callout-note}
+The two packages are complementary.
+
+I would use psych to investigate preliminary measurement properties and lavaan to evaluate theoretically specified measurement and structural models.
+:::
+
+# R versus Python
+
+## Prompt 6: Programming Languages and Collaboration
+
+::: {.prompt}
+Refer to the debate on R vs. Python. What is your take on this debate? In your response, consider how Quarto enables people using R and Python in the same team to still collaborate, as illustrated in the video "Mine Cetinkaya-Rundel & Julia Stewart Lowndes | Hello Quarto: Share, Collaborate, Teach, Reimagine."
+:::
+
+I do not believe that the debate between R and Python needs to result in one language being considered universally superior.
+
+Both languages have strengths, and the appropriate choice depends on the analytical objective, available resources, and professional environment.
+
+R is particularly useful for statistical analysis, academic research, data visualization, and reproducible reporting.
+
+Python is widely used for machine learning, automation, software development, and data engineering.
+
+For my current graduate studies, R is especially relevant because many of my research assignments involve statistical modeling and marketing analytics.
+
+However, learning Python could expand my future capabilities in automation, machine learning, and large-scale data processing.
+
+## Comparing R and Python
+
+::: {.panel-tabset}
+
+### R
+
+Important strengths include:
+
+- Statistical analysis.
+- Academic research.
+- Data visualization.
+- Survey analysis.
+- Factor analysis and SEM.
+- Reproducible analytical reporting.
+
+### Python
+
+Important strengths include:
+
+- Machine learning.
+- Artificial intelligence.
+- Data engineering.
+- Web development.
+- Automation.
+- General-purpose programming.
+
+### Shared Capabilities
+
+Both languages can support:
+
+- Data cleaning.
+- Data visualization.
+- Statistical modeling.
+- Predictive analytics.
+- Machine learning.
+- Reproducible research.
+
+The quality of the analytical work depends more on appropriate methods and implementation than on the programming language alone.
+
+:::
+
+## How Quarto Supports Collaboration
+
+Quarto provides a common publishing framework for researchers working with different programming languages.
+
+A research team does not necessarily need to require every member to use the same analytical language.
+
+For example, one researcher may use R to conduct statistical analysis, while another researcher uses Python to collect and prepare data.
+
+Their outputs can be organized within a shared Quarto project.
+
+```{mermaid}
+flowchart TD
+    A[R Researcher]
+    B[Python Researcher]
+
+    A --> C[Statistical Analysis]
+    B --> D[Data Processing and Automation]
+
+    C --> E[Shared Quarto Project]
+    D --> E
+
+    E --> F[GitHub Repository]
+    F --> G[Published Research Report]
+```
+
+This workflow allows team members to contribute according to their technical strengths.
+
+Quarto supports different computational engines, although appropriate software environments and dependencies must still be configured.
+
+Using multiple languages within a single document may require additional integration tools, such as reticulate.
+
+## Illustrative Team Collaboration
+
+| Team Member | Language | Responsibility |
+|:---|:---|:---|
+| Marketing Analyst | R | Regression and statistical analysis |
+| Data Engineer | Python | Data collection and transformation |
+| Researcher | R or Python | Visualization and interpretation |
+| Project Team | Quarto | Documentation and reporting |
+| All Members | GitHub | Version control and collaboration |
+
+The advantage of this approach is that team members can focus on solving the research problem rather than debating which programming language everyone should use.
+
+## Personal Perspective
+
+I currently prefer R for statistical research because it aligns closely with my graduate coursework.
+
+Nevertheless, I would like to develop Python skills in the future to complement my existing knowledge.
+
+My professional goal is to combine digital marketing, creative strategy, and data analytics.
+
+Developing flexibility across different analytical tools would allow me to collaborate more effectively with marketing professionals, researchers, and technical teams.
+
+# Overall Reflection
+
+## My Learning Outcomes
+
+This module has helped me understand that data science involves an integrated workflow rather than a collection of isolated programming tasks.
+
+My main learning outcomes include:
+
+1. Understanding the importance of reproducibility.
+2. Combining code and explanations through literate programming.
+3. Using Quarto for research and professional communication.
+4. Recognizing reproducibility concerns in marketing research.
+5. Understanding the Tidyverse ecosystem.
+6. Identifying specialized statistical packages.
+7. Appreciating the complementary strengths of R and Python.
+8. Recognizing the importance of version control and collaboration.
+
+> The value of data science is not simply producing a result, but producing a result that can be understood, evaluated, and reproduced.
+
+## Future Applications
+
+I plan to apply these concepts to my graduate studies and future marketing analytics projects.
+
+In particular, I would like to develop reproducible workflows that connect marketing data preparation, statistical analysis, visualization, and business recommendations.
+
+These skills can help improve the transparency and efficiency of research while supporting more informed business decisions.
+
+# Conclusion
+
+Reproducible data science provides a foundation for transparent and reliable analytical work.
+
+Quarto enables researchers to combine narratives, code, statistical outputs, and visualizations in professional documents.
+
+The Tidyverse supports systematic data preparation, while specialized packages such as lavaan and psych extend R's capabilities for marketing research.
+
+Rather than viewing R and Python as competing tools, I consider them complementary resources that can support different stages of an analytical project.
+
+Together, these technologies provide valuable opportunities for professional development, collaborative research, and effective marketing communication.
+
+# Appendix
+
+## GitHub Repository
+
+[View GitHub Repository](https://github.com/qianzhucpp/case31)
+
+## Published GitHub Pages
+
+[View M02 Reflection on GitHub Pages](https://qianzhucpp.github.io/case31/M02-Intro-Data-Science-in-R-Qian-Zhu.html)
+
+
+```{r}
+#| echo: false
+
+sessionInfo()
+```
