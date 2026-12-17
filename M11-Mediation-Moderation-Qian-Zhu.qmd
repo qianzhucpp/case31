@@ -1,0 +1,773 @@
+---
+title: "Mediation and Moderation in Marketing Research"
+subtitle: "M11 Article Reading and Summary: Baron and Kenny (1986)"
+author: "Qian (Sandy) Zhu"
+date: today
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-title: "Contents"
+    toc-depth: 3
+    number-sections: true
+    smooth-scroll: true
+    embed-resources: true
+editor: source
+---
+
+# Purpose of the Study Note
+
+This study note summarizes the conceptual and statistical distinctions between mediator and moderator variables discussed by Baron and Kenny (1986).
+
+The objective is to develop a practical reference for future marketing research, regression analysis, hypothesis development, and structural equation modeling.
+
+The report also connects these concepts to the Realistic Ads research model and Case 31: Employees Federal Credit Union.
+
+# Article Information
+
+| Category | Information |
+|:---|:---|
+| Authors | Reuben M. Baron and David A. Kenny |
+| Publication Year | 1986 |
+| Journal | Journal of Personality and Social Psychology |
+| Volume | 51 |
+| Issue | 6 |
+| Pages | 1173-1182 |
+| Article Type | Conceptual and Methodological Article |
+| DOI | [10.1037/0022-3514.51.6.1173](https://doi.org/10.1037/0022-3514.51.6.1173) |
+
+# Article Overview
+
+Baron and Kenny (1986) distinguish two different roles that additional variables can play in a research model.
+
+Mediation concerns an intervening process connecting a predictor to an outcome, whereas moderation concerns variation in a relationship across different conditions.
+
+The article connects these distinctions to psychological theory, research design, and statistical analysis.
+
+::: {.callout-important}
+## Key Takeaway
+
+A mediator and a moderator serve different theoretical purposes.
+
+Mediation explains a proposed mechanism.
+
+Moderation identifies conditions under which a relationship changes.
+:::
+
+# Understanding Mediation
+
+## Conceptual Definition
+
+A mediator is an intervening variable in a proposed relationship between an independent variable and a dependent variable.
+
+For example, a marketing campaign may influence purchase intention through its association with brand attitude.
+
+In this example:
+
+- Independent variable: Marketing campaign exposure.
+- Mediator: Brand attitude.
+- Dependent variable: Purchase intention.
+
+## Conceptual Model
+
+```{mermaid}
+flowchart LR
+    X[Marketing Campaign Exposure]
+    M[Brand Attitude]
+    Y[Purchase Intention]
+
+    X -->|a| M
+    M -->|b| Y
+    X -->|c-prime| Y
+```
+
+The diagram represents a hypothetical marketing research model rather than an empirical finding from the article.
+
+## Direct, Indirect, and Total Effects
+
+For a simple linear mediation model without interactions, the following notation is commonly used.
+
+| Effect | Symbol | Interpretation |
+|:---|:---|:---|
+| Path a | a | Association between X and M |
+| Path b | b | Association between M and Y, controlling for X |
+| Direct Effect | c' | Association between X and Y, controlling for M |
+| Indirect Effect | ab | Association through the mediator |
+| Total Effect | c | Combined direct and indirect effects |
+
+The indirect effect is:
+
+$$
+Indirect = a \times b
+$$
+
+The total effect is:
+
+$$
+c = c' + ab
+$$
+
+These equations assume compatible linear model specifications and measurement scales.
+
+## Numerical Example
+
+Suppose a hypothetical marketing research model produces the following coefficients:
+
+- Path a = 0.60
+- Path b = 0.50
+- Direct effect = 0.20
+
+The indirect effect is:
+
+$$
+0.60 \times 0.50 = 0.30
+$$
+
+The total effect is:
+
+$$
+0.20 + 0.30 = 0.50
+$$
+
+```{r}
+#| label: mediation-example
+
+a <- 0.60
+b <- 0.50
+cprime <- 0.20
+
+indirect <- a * b
+total <- cprime + indirect
+
+effects <- data.frame(
+  Effect = c("Direct", "Indirect", "Total"),
+  Estimate = c(cprime, indirect, total)
+)
+
+knitr::kable(
+  effects,
+  digits = 2,
+  caption = "Illustrative mediation effects"
+)
+```
+
+The numerical values are hypothetical and are provided for learning purposes.
+
+They do not represent findings from Baron and Kenny's article or an actual marketing dataset.
+
+# Understanding Moderation
+
+## Conceptual Definition
+
+Moderation occurs when the relationship between a predictor and an outcome varies depending on another variable.
+
+For example, the association between social media advertising and purchase intention may differ according to consumers' age.
+
+In this example:
+
+- Independent variable: Social media advertising.
+- Moderator: Age.
+- Dependent variable: Purchase intention.
+
+## Conceptual Model
+
+```{mermaid}
+flowchart LR
+    X[Social Media Advertising]
+    Z[Age]
+    I[Advertising x Age]
+    Y[Purchase Intention]
+
+    X --> Y
+    Z --> Y
+    X --> I
+    Z --> I
+    I --> Y
+```
+
+The interaction term represents the proposed moderation effect.
+
+## Moderation Regression Equation
+
+For a linear moderation model:
+
+$$
+Y = \beta_0 + \beta_1X +
+\beta_2Z + \beta_3XZ + \epsilon
+$$
+
+Where:
+
+- X is the focal predictor.
+- Z is the moderator.
+- XZ is the interaction term.
+- Beta 3 represents the interaction coefficient.
+
+The conditional association between X and Y is:
+
+$$
+\frac{\partial Y}{\partial X}
+= \beta_1 + \beta_3Z
+$$
+
+A statistically significant interaction provides evidence that the estimated relationship varies with the moderator.
+
+A significant main effect of the moderator alone does not establish moderation.
+
+## Illustrative Moderation Plot
+
+```{r}
+#| label: fig-moderation
+#| fig-cap: "Hypothetical interaction between advertising exposure and age group"
+#| fig-width: 8
+#| fig-height: 5
+
+library(ggplot2)
+
+moderation_example <- expand.grid(
+  Advertising = seq(1, 5, length.out = 50),
+  Age_Group = c(
+    "Younger Consumers",
+    "Older Consumers"
+  )
+)
+
+moderation_example$Purchase_Intention <-
+  ifelse(
+    moderation_example$Age_Group ==
+      "Younger Consumers",
+
+    1.5 + 0.25 *
+      moderation_example$Advertising,
+
+    1.5 + 0.60 *
+      moderation_example$Advertising
+  )
+
+ggplot(
+  moderation_example,
+  aes(
+    x = Advertising,
+    y = Purchase_Intention,
+    color = Age_Group
+  )
+) +
+  geom_line(linewidth = 1.4) +
+  scale_color_manual(
+    values = c(
+      "Younger Consumers" = "#A89583",
+      "Older Consumers" = "#527A91"
+    )
+  ) +
+  labs(
+    title = "Illustrative Moderation Effect",
+    subtitle = "Different slopes represent an interaction",
+    x = "Advertising Exposure",
+    y = "Predicted Purchase Intention",
+    color = NULL
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    legend.position = "bottom"
+  )
+```
+
+The figure illustrates how different conditional slopes can represent moderation.
+
+The values are hypothetical and do not establish that age actually moderates advertising effectiveness.
+
+# Comparing Mediation and Moderation
+
+| Dimension | Mediation | Moderation |
+|:---|:---|:---|
+| Research Purpose | Explain a mechanism | Identify conditional relationships |
+| Main Question | How or why? | When or for whom? |
+| Model Structure | X to M to Y | Interaction between X and Z |
+| Main Statistical Quantity | Indirect effect | Interaction coefficient |
+| Common Analysis | Regression or SEM | Interaction regression |
+| Visualization | Path diagram | Interaction plot |
+| Marketing Example | Brand attitude as an intervening variable | Age as a conditional variable |
+
+## Practical Interpretation
+
+Suppose social media engagement is associated with purchase intention.
+
+If brand trust explains an intervening process, brand trust is modeled as a mediator.
+
+If the relationship differs depending on consumers' age, age is modeled as a moderator.
+
+The appropriate role of a variable should be determined by theory and research design rather than statistical significance alone.
+
+# Statistical Testing of Mediation
+
+## Historical Baron and Kenny Approach
+
+The original article describes a regression-based procedure involving three equations (Baron & Kenny, 1986, p. 1177).
+
+The procedure examines the predictor-mediator relationship, the total predictor-outcome relationship, and the outcome model containing both variables.
+
+The following equations express the approach using contemporary notation.
+
+### Equation 1: Predictor and Mediator
+
+$$
+M = i_1 + aX + e_1
+$$
+
+### Equation 2: Total Effect
+
+$$
+Y = i_2 + cX + e_2
+$$
+
+### Equation 3: Direct and Mediator Effects
+
+$$
+Y = i_3 + c'X + bM + e_3
+$$
+
+Historically, researchers examined whether the original predictor coefficient became smaller after including the mediator.
+
+The article also discusses the importance of measurement error and the possibility of feedback between variables.
+
+## Contemporary Methodological Considerations
+
+The following recommendations reflect subsequent methodological developments and should not be attributed entirely to the 1986 article.
+
+Modern mediation analysis places greater emphasis on directly estimating the indirect effect and its uncertainty.
+
+A statistically significant total effect is not a necessary prerequisite for an indirect effect.
+
+For example, direct and indirect effects may have opposite signs and partially cancel each other.
+
+Bootstrap confidence intervals are commonly used to evaluate indirect effects because the sampling distribution of a product of coefficients may be asymmetric.
+
+::: {.callout-warning}
+## Important Limitation
+
+A non-significant direct effect does not prove that complete mediation exists.
+
+Likewise, a statistically significant indirect effect does not independently establish a causal mechanism.
+
+Research design, temporal ordering, measurement quality, and confounding must also be considered.
+:::
+
+# Mediation Analysis Using R
+
+## Regression-Based Example
+
+The following code demonstrates the general regression procedure.
+
+```{r}
+#| eval: false
+
+model_a <- lm(
+  Brand_Attitude ~ Advertising,
+  data = survey_data
+)
+
+model_c <- lm(
+  Purchase_Intention ~ Advertising,
+  data = survey_data
+)
+
+model_b <- lm(
+  Purchase_Intention ~
+    Advertising + Brand_Attitude,
+  data = survey_data
+)
+
+summary(model_a)
+summary(model_c)
+summary(model_b)
+```
+
+## Mediation Using lavaan
+
+```{r}
+#| eval: false
+
+library(lavaan)
+
+mediation_model <- '
+  Brand_Attitude ~ a*Advertising
+
+  Purchase_Intention ~
+    b*Brand_Attitude +
+    cprime*Advertising
+
+  indirect := a*b
+
+  direct := cprime
+
+  total := cprime + a*b
+'
+
+fit_mediation <- sem(
+  mediation_model,
+  data = survey_data,
+  estimator = "ML",
+  se = "bootstrap",
+  bootstrap = 5000
+)
+
+summary(
+  fit_mediation,
+  standardized = TRUE,
+  fit.measures = TRUE,
+  ci = TRUE
+)
+
+parameterEstimates(
+  fit_mediation,
+  standardized = TRUE,
+  boot.ci.type = "perc"
+)
+```
+
+This example illustrates a simple observed-variable mediation model using approximately continuous variables.
+
+The code is not executed because the example dataset is hypothetical.
+
+For ordinal indicators or more complex latent-variable models, the estimator and confidence-interval procedure must be selected appropriately.
+
+# Statistical Testing of Moderation
+
+## Interaction Regression
+
+The following R syntax illustrates moderation analysis using two continuous predictors.
+
+```{r}
+#| eval: false
+
+survey_data$Advertising_C <-
+  survey_data$Advertising -
+  mean(
+    survey_data$Advertising,
+    na.rm = TRUE
+  )
+
+survey_data$Age_C <-
+  survey_data$Age -
+  mean(
+    survey_data$Age,
+    na.rm = TRUE
+  )
+
+moderation_model <- lm(
+  Purchase_Intention ~
+    Advertising_C * Age_C,
+  data = survey_data
+)
+
+summary(moderation_model)
+
+confint(moderation_model)
+```
+
+The interaction coefficient evaluates whether the estimated advertising slope varies with age.
+
+Mean centering can make lower-order coefficients easier to interpret.
+
+However, centering does not automatically eliminate multicollinearity or change the significance of the interaction in an otherwise equivalent linear model.
+
+## Interpreting Interaction Results
+
+When evaluating moderation, researchers should consider:
+
+- The direction and magnitude of the interaction.
+- Confidence intervals and statistical uncertainty.
+- Conditional slopes at meaningful moderator values.
+- Whether the observed data cover the relevant moderator range.
+- The theoretical and managerial importance of the interaction.
+
+A significant interaction should be followed by appropriate interpretation, such as simple-slope analysis or an interaction plot.
+
+# Combining Mediation and Moderation
+
+Mediation and moderation may appear within the same theoretical model.
+
+A research model could propose that an indirect association differs depending on a consumer characteristic.
+
+## Moderated Mediation
+
+For example, advertising exposure may be associated with purchase intention through brand attitude, while age changes the relationship between brand attitude and purchase intention.
+
+```{mermaid}
+flowchart LR
+    X[Advertising Exposure]
+    M[Brand Attitude]
+    Z[Age]
+    I[Brand Attitude x Age]
+    Y[Purchase Intention]
+
+    X --> M
+    M --> Y
+    X --> Y
+    M --> I
+    Z --> I
+    Z --> Y
+    I --> Y
+```
+
+If age moderates path b, the conditional indirect effect in a compatible linear model is:
+
+$$
+Indirect(Z) = a(b_1 + b_3Z)
+$$
+
+This equation illustrates how an indirect association may vary across moderator values.
+
+The existence of mediation and moderation separately does not automatically establish moderated mediation.
+
+The conditional indirect effect must be evaluated directly.
+
+## Mediated Moderation
+
+Mediated moderation examines whether an intervening process accounts for an interaction effect.
+
+For example, the interaction between advertising exposure and consumer involvement may influence brand attitude, which is subsequently associated with purchase intention.
+
+The distinction depends on the theoretical question and the specified statistical model.
+
+# Application to Realistic Advertising Research
+
+The Realistic Ads conceptual model provides an opportunity to distinguish mediation and moderation in a marketing research context.
+
+## Mediation Hypothesis: H3
+
+The research model proposes that civic consciousness mediates the relationships of need for cognition and social community engagement with attitudes toward buying brands that use realistic advertisements.
+
+```{mermaid}
+flowchart LR
+    N[Need for Cognition]
+    S[Social Community Engagement]
+    C[Civic Consciousness]
+    A[Purchase Attitude]
+
+    N --> C
+    S --> C
+    C --> A
+    N --> A
+    S --> A
+```
+
+The proposed indirect associations are:
+
+$$
+Indirect_{NFC} = a_1b
+$$
+
+$$
+Indirect_{SCE} = a_2b
+$$
+
+This model examines whether civic consciousness represents an intervening process connecting psychological and social characteristics to purchase attitudes.
+
+## Moderation Hypotheses: H9a and H9b
+
+The research model proposes that age moderates the associations between subjective norm and:
+
+- Attitude toward purchasing.
+- Purchase intention.
+
+The expected interaction is positive, meaning that the proposed association becomes stronger as age increases.
+
+## Moderation Hypotheses: H10a and H10b
+
+The model also proposes that civic consciousness moderates selected relationships involving purchase attitudes and intentions.
+
+The expected interaction is negative, indicating that the focal positive relationship becomes weaker as civic consciousness increases.
+
+The exact predictor in H10b should be verified against the final conceptual model because the course hypothesis description contains inconsistent references to H6 and subjective norm.
+
+## Hypothesis Classification
+
+| Hypothesis | Variable Role | Statistical Focus |
+|:---|:---|:---|
+| H3a | Civic consciousness as mediator | Indirect effect |
+| H3b | Civic consciousness as mediator | Indirect effect |
+| H9a | Age as moderator | Interaction effect |
+| H9b | Age as moderator | Interaction effect |
+| H10a | Civic consciousness as moderator | Interaction effect |
+| H10b | Civic consciousness as moderator | Interaction effect |
+
+Civic consciousness can serve different roles in different theoretically specified relationships.
+
+Its role must be clearly defined for each hypothesis.
+
+The table summarizes proposed relationships, not empirical findings.
+
+# Application to Case 31
+
+## Proposed Mediation Model
+
+In the Case 31 structural analysis, the integrated model examined whether Operational Effectiveness represented an intervening construct between Employee Proficiencies and Overall Evaluation.
+
+```{mermaid}
+flowchart LR
+    E[Employee Proficiencies]
+    O[Operational Effectiveness]
+    Y[Overall Evaluation]
+
+    E -->|a| O
+    O -->|b| Y
+    E -->|c-prime| Y
+```
+
+The previous structural model produced the following estimates.
+
+| Effect | Estimate | Nominal p-value |
+|:---|---:|---:|
+| Direct | -1.883 | .647 |
+| Indirect | 2.880 | .483 |
+| Total | .997 | Less than .001 |
+
+However, the integrated model produced negative residual variances and failed the post-estimation admissibility assessment.
+
+Therefore, the results cannot provide reliable evidence of mediation.
+
+The statistically significant nominal total effect does not overcome the measurement and estimation problems.
+
+## Methodological Learning
+
+This example demonstrates why mediation analysis requires more than calculating the product of two coefficients.
+
+Before interpreting indirect effects, researchers should evaluate:
+
+- Measurement reliability and validity.
+- Model identification.
+- Overall model fit.
+- Convergence and parameter admissibility.
+- Confidence intervals.
+- The theoretical plausibility of the proposed mechanism.
+
+# Application to Restaurant Marketing Research
+
+## Example 1: Mediation
+
+A restaurant may investigate whether social media marketing is associated with customer purchase intention through brand awareness.
+
+The proposed model is:
+
+```{mermaid}
+flowchart LR
+    S[Social Media Marketing]
+    B[Brand Awareness]
+    P[Purchase Intention]
+
+    S --> B
+    B --> P
+    S --> P
+```
+
+The managerial question is whether brand awareness represents a potential mechanism connecting marketing activities with consumer responses.
+
+## Example 2: Moderation
+
+A restaurant may also investigate whether the association between promotional discounts and purchase intention varies according to price sensitivity.
+
+Customers with greater price sensitivity may respond differently to promotional offers.
+
+The statistical model would include an interaction between promotional exposure and price sensitivity.
+
+## Managerial Implications
+
+Mediation analysis can help identify potential processes that deserve further investigation.
+
+Moderation analysis can help identify customer segments or conditions associated with different responses.
+
+Together, these approaches may support more targeted marketing strategies.
+
+However, observational associations should not be interpreted as causal marketing effects without an appropriate research design.
+
+# Common Mistakes to Avoid
+
+| Common Mistake | Recommended Practice |
+|:---|:---|
+| Using mediator and moderator interchangeably | Define each variable's theoretical role |
+| Testing mediation only through the total effect | Evaluate the indirect effect directly |
+| Treating a significant moderator main effect as moderation | Test the interaction term |
+| Comparing significance across groups without testing differences | Estimate a formal interaction |
+| Claiming complete mediation from a non-significant direct effect | Consider uncertainty and alternative explanations |
+| Ignoring measurement quality | Assess reliability, validity, and model admissibility |
+| Adding interactions without theoretical justification | Specify hypotheses before examining results |
+| Interpreting cross-sectional associations causally | Use cautious associational language |
+
+# Personal Learning and Reflection
+
+The most useful distinction from this article is that mediation and moderation address fundamentally different research questions.
+
+In marketing research, understanding whether a relationship exists is often not sufficient.
+
+It is also important to investigate the processes that may explain the relationship and the conditions under which it may become stronger or weaker.
+
+The distinction is particularly relevant to my graduate coursework involving regression, consumer behavior, and structural equation modeling.
+
+The Case 31 analysis also illustrates that measurement quality must be established before interpreting complex structural relationships.
+
+For future marketing projects, I would use theoretical reasoning to determine whether a variable should be modeled as a mediator, moderator, predictor, or control.
+
+I would also report uncertainty and avoid drawing causal conclusions from cross-sectional survey data alone.
+
+# Future Research Checklist
+
+## Before Data Collection
+
+- [ ] Define the research problem.
+- [ ] Identify the predictor and outcome.
+- [ ] Determine whether the research question concerns a mechanism or a conditional relationship.
+- [ ] Develop theoretically justified hypotheses.
+- [ ] Consider temporal ordering and potential confounding.
+- [ ] Select appropriate measurement instruments.
+
+## During Data Analysis
+
+- [ ] Assess measurement quality.
+- [ ] Select an appropriate estimator.
+- [ ] Estimate direct and indirect effects when relevant.
+- [ ] Test interaction terms for moderation.
+- [ ] Examine confidence intervals.
+- [ ] Visualize conditional relationships.
+- [ ] Evaluate model fit and admissibility.
+
+## When Reporting Results
+
+- [ ] Clearly distinguish mediation from moderation.
+- [ ] Report coefficients and uncertainty.
+- [ ] Explain managerial implications.
+- [ ] Acknowledge methodological limitations.
+- [ ] Avoid unsupported causal claims.
+
+# Conclusion
+
+Baron and Kenny's article provides an influential conceptual foundation for distinguishing mediation and moderation.
+
+Mediation addresses proposed intervening processes, whereas moderation examines conditional relationships.
+
+Contemporary statistical approaches extend this foundation by emphasizing direct tests of indirect effects, confidence intervals, and careful interpretation of interactions.
+
+These concepts provide useful tools for developing theoretically meaningful marketing research models and communicating findings to business audiences.
+
+# References
+
+Baron, R. M., & Kenny, D. A. (1986). The moderator-mediator variable distinction in social psychological research: Conceptual, strategic, and statistical considerations. *Journal of Personality and Social Psychology, 51*(6), 1173-1182. https://doi.org/10.1037/0022-3514.51.6.1173
+
+Hayes, A. F. (2009). Beyond Baron and Kenny: Statistical mediation analysis in the new millennium. *Communication Monographs, 76*(4), 408-420. https://doi.org/10.1080/03637750903310360
+
+## Additional Resources
+
+- [Original Article](https://doi.org/10.1037/0022-3514.51.6.1173)
+- [Full-Text Article](https://www2.psych.ubc.ca/~schaller/528Readings/BaronKenny1986.pdf)
+- [lavaan Tutorial](https://lavaan.ugent.be/tutorial/)
+- [David A. Kenny: Mediation](https://davidakenny.net/cm/mediate.htm)
+
+# Appendix: Reproducibility and Publication Links
+
+## GitHub Repository
+
+[GitHub Repository - Source Files](https://github.com/qianzhucpp/case31)
+
+## Published HTML Report
+
+[M11 - Mediation and Moderation Study Note](https://qianzhucpp.github.io/case31/M11-Mediation-Moderation-Qian-Zhu.html)
