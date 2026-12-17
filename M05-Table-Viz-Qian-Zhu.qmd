@@ -1,0 +1,964 @@
+---
+title: "Visualizing Data with Tables for MSDM CEP"
+subtitle: "M05 | Restaurant Sales and Marketing Analytics"
+author: "Qian (Sandy) Zhu"
+date: today
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-title: "Table of Contents"
+    toc-depth: 4
+    toc-expand: 2
+    number-sections: true
+    code-link: true
+    code-tools: true
+    code-fold: true
+    code-overflow: wrap
+    smooth-scroll: true
+    embed-resources: true
+editor: visual
+execute:
+  freeze: auto
+  echo: true
+  warning: false
+  message: false
+---
+
+```{=html}
+<style>
+h1, h2, h3 {
+  color: #705B49;
+}
+h1 {
+  border-bottom: 2px solid #DDD5CB;
+  padding-bottom: 10px;
+}
+.prompt {
+  background-color: #F5F1EB;
+  border-left: 4px solid #A89583;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+</style>
+```
+
+# Introduction
+
+This report explores how professional tables
+can communicate marketing analytics results
+through a combination of numerical information,
+visual elements, and reproducible R code.
+
+The report focuses on the `gt` and `gtExtras`
+packages and demonstrates their potential
+applications to restaurant marketing and
+business performance analysis.
+
+My MSDM Culminating Experience Project (CEP)
+focuses on Avenue Shabu, a restaurant business.
+
+For this exercise, I use the publicly available
+`pizzaplace` dataset as a demonstration of
+restaurant sales reporting without disclosing
+confidential client information.
+
+# Reflection on Table Visualization
+
+## Learning Outcomes
+
+::: {.prompt}
+**Prompt 1:** Summarize what you learned
+from the videos you watched.
+:::
+
+The main concept I learned from this module
+is that tables can be designed as effective
+data visualization tools rather than simply
+collections of numbers.
+
+A well-designed analytical table combines
+accurate information with visual organization
+to help readers identify important patterns.
+
+The `gt` package provides a structured approach
+to creating professional tables in R.
+
+Important techniques include:
+
+- Adding descriptive titles and subtitles.
+- Creating meaningful column labels.
+- Organizing related variables using spanners.
+- Formatting numerical and financial values.
+- Adding footnotes and source notes.
+- Applying conditional colors.
+- Embedding small visualizations within tables.
+
+These techniques are particularly valuable
+when preparing analytical reports for business
+stakeholders who need both numerical accuracy
+and clear visual communication.
+
+## gt and gtExtras
+
+::: {.prompt}
+**Prompt 2:** What did you like about the
+gt and gtExtra packages demonstrated
+in the videos?
+:::
+
+What I particularly like about `gt` is its
+ability to transform an ordinary data frame
+into a professional presentation-ready table.
+
+Instead of manually formatting tables in
+Excel or PowerPoint, I can define the table
+design using reproducible R code.
+
+The `gtExtras` package extends this functionality
+by providing additional formatting tools and
+small visualizations.
+
+| Package | Main Strength | Application |
+|:---|:---|:---|
+| `gt` | Professional table construction | Research reports |
+| `gtExtras` | Enhanced visual formatting | Marketing dashboards |
+| `dplyr` | Data preparation | Business performance summaries |
+
+Some of the most useful functions include:
+
+- `tab_header()` for titles and subtitles.
+- `cols_label()` for descriptive labels.
+- `tab_spanner()` for grouped columns.
+- `fmt_currency()` for financial information.
+- `data_color()` for highlighting patterns.
+- `gt_plt_bar()` for embedded bar charts.
+- `gt_plt_sparkline()` for compact trend charts.
+
+::: {.callout-tip}
+## Most Valuable Feature
+
+The ability to combine exact numerical
+values with small visualizations makes
+gt tables particularly useful for
+executive reporting and marketing
+performance presentations.
+:::
+
+## Tables and Charts
+
+::: {.prompt}
+**Prompt 3:** How do tables complement
+charts for data visualization?
+:::
+
+Charts are effective for communicating
+patterns, relationships, and trends.
+
+Tables are effective for communicating
+precise values and detailed comparisons.
+
+These two formats are complementary
+rather than interchangeable.
+
+::: {.panel-tabset}
+
+### Tables
+
+Tables are useful for:
+
+- Presenting exact numerical values.
+- Comparing multiple performance indicators.
+- Reporting financial information.
+- Communicating statistical results.
+- Providing detailed business summaries.
+
+### Charts
+
+Charts are useful for:
+
+- Identifying trends over time.
+- Comparing magnitudes.
+- Exploring relationships.
+- Recognizing unusual observations.
+- Communicating findings quickly.
+
+### Combined Approach
+
+A table containing embedded charts can
+provide both numerical precision and
+visual context.
+
+For example, a restaurant manager can
+compare total revenue across product
+categories while simultaneously examining
+monthly revenue trends.
+
+:::
+
+## When to Prefer Tables
+
+::: {.prompt}
+**Prompt 4:** Under what circumstances
+would you prefer to use tables rather
+than charts to visualize data?
+:::
+
+I would prefer tables when the audience
+needs to examine exact values or compare
+several business metrics simultaneously.
+
+Examples include:
+
+1. Monthly financial reports.
+2. Restaurant sales performance summaries.
+3. Marketing campaign KPI comparisons.
+4. Regression and hypothesis-testing results.
+5. Customer segmentation profiles.
+6. Budget and expenditure reports.
+
+For a business owner, knowing that one
+product category performs better than
+another may not be sufficient.
+
+The decision-maker may also need to know
+the exact revenue, sales volume, average
+price, and contribution to total sales.
+
+> Charts communicate patterns efficiently,
+> while tables provide the numerical
+> details necessary for business decisions.
+
+# Restaurant Sales Data
+
+## Analytical Objective
+
+::: {.prompt}
+**Task 2:** Use data from your MSDM CEP
+or the pizzaplace dataset. Select variables
+relevant to your analytical objectives
+and present descriptive statistics using
+gt and gtExtras together.
+:::
+
+The analytical objective of this demonstration
+is to compare restaurant product categories
+based on sales volume, revenue, pricing,
+revenue contribution, and monthly trends.
+
+This approach is relevant to restaurant
+marketing analytics because product-level
+performance can support decisions regarding
+promotions, menu design, and revenue management.
+
+## Load Required Packages
+
+```{r}
+#| label: setup
+
+# Install packages only if necessary.
+# install.packages("gt")
+# install.packages("gtExtras")
+# install.packages("tidyverse")
+
+library(gt)
+library(gtExtras)
+library(tidyverse)
+```
+
+## Load the Dataset
+
+```{r}
+#| label: import-data
+
+pizza <- gt::pizzaplace
+
+dim(pizza)
+
+names(pizza)
+
+head(pizza)
+```
+
+The dataset contains restaurant pizza sales
+records, including product categories,
+sizes, dates, and prices.
+
+## Variable Definitions
+
+| Variable | Description |
+|:---|:---|
+| `id` | Order identifier |
+| `date` | Order date |
+| `time` | Order time |
+| `name` | Pizza product name |
+| `size` | Pizza size |
+| `type` | Pizza category |
+| `price` | Pizza selling price |
+
+The analysis focuses on the product category,
+transaction date, and selling price.
+
+## Data Quality Assessment
+
+```{r}
+#| label: data-quality
+
+summary(pizza)
+
+colSums(is.na(pizza))
+
+table(pizza$type)
+```
+
+Before preparing the analytical table,
+it is important to understand the structure
+of the dataset and identify missing values.
+
+The analysis treats each dataset row as
+one recorded pizza sale.
+
+# Data Wrangling
+
+## Preparing the Sales Data
+
+```{r}
+#| label: prepare-data
+
+pizza_clean <- pizza |>
+  mutate(
+    date = as.Date(date),
+    Month = floor_date(date, "month"),
+    Category = str_to_title(type)
+  ) |>
+  filter(
+    !is.na(price),
+    !is.na(Category),
+    !is.na(Month)
+  )
+
+head(pizza_clean)
+```
+
+The data preparation process creates
+consistent product category labels and
+monthly observation periods.
+
+## Category-Level Descriptive Statistics
+
+```{r}
+#| label: category-summary
+
+category_summary <- pizza_clean |>
+  group_by(Category) |>
+  summarise(
+    Units_Sold = n(),
+    Total_Revenue = sum(price),
+    Average_Price = mean(price),
+    .groups = "drop"
+  ) |>
+  mutate(
+    Revenue_Share =
+      Total_Revenue / sum(Total_Revenue),
+    Revenue_Bar = Total_Revenue
+  ) |>
+  arrange(desc(Total_Revenue))
+
+print(category_summary)
+```
+
+The summary calculates the number of
+recorded pizza sales, total revenue,
+average unit price, and revenue share
+for each product category.
+
+Revenue share is calculated as:
+
+$$
+Revenue\ Share =
+\frac{Category\ Revenue}
+{Total\ Restaurant\ Revenue}
+$$
+
+## Monthly Revenue Trends
+
+```{r}
+#| label: monthly-revenue
+
+monthly_revenue <- pizza_clean |>
+  group_by(Category, Month) |>
+  summarise(
+    Monthly_Revenue = sum(price),
+    .groups = "drop"
+  ) |>
+  complete(
+    Category,
+    Month,
+    fill = list(Monthly_Revenue = 0)
+  ) |>
+  arrange(Category, Month)
+
+head(monthly_revenue, 12)
+```
+
+Monthly aggregation provides a compact
+way to examine changes in product
+category performance over time.
+
+## Preparing Sparkline Data
+
+```{r}
+#| label: sparkline-data
+
+trend_data <- monthly_revenue |>
+  group_by(Category) |>
+  summarise(
+    Monthly_Trend = list(Monthly_Revenue),
+    .groups = "drop"
+  )
+
+print(trend_data)
+```
+
+Each category contains a list of monthly
+revenue values that can be used to create
+a sparkline.
+
+## Combining the Analytical Data
+
+```{r}
+#| label: final-data
+
+table_data <- category_summary |>
+  left_join(
+    trend_data,
+    by = "Category"
+  )
+
+print(table_data)
+```
+
+The resulting dataset contains both
+numerical performance indicators and
+monthly revenue trend information.
+
+# Professional Table Visualization
+
+## Restaurant Revenue Performance
+
+The following table combines the `gt`
+and `gtExtras` packages to present
+restaurant performance indicators.
+
+```{r}
+#| label: tbl-restaurant-performance
+#| tbl-cap: "Restaurant sales performance by pizza category"
+
+performance_table <- table_data |>
+  gt(
+    rowname_col = "Category"
+  ) |>
+
+  tab_header(
+    title = md("**Restaurant Revenue Performance**"),
+    subtitle = md(
+      "Product category comparison and monthly sales trends"
+    )
+  ) |>
+
+  tab_stubhead(
+    label = "Pizza Category"
+  ) |>
+
+  cols_label(
+    Units_Sold = "Units Sold",
+    Total_Revenue = "Total Revenue",
+    Average_Price = "Avg. Unit Price",
+    Revenue_Share = "Revenue Share",
+    Revenue_Bar = "Revenue Comparison",
+    Monthly_Trend = "Monthly Trend"
+  ) |>
+
+  tab_spanner(
+    label = "Sales Performance",
+    columns = c(
+      Units_Sold,
+      Total_Revenue,
+      Average_Price
+    )
+  ) |>
+
+  tab_spanner(
+    label = "Revenue Analysis",
+    columns = c(
+      Revenue_Share,
+      Revenue_Bar,
+      Monthly_Trend
+    )
+  ) |>
+
+  fmt_number(
+    columns = Units_Sold,
+    decimals = 0
+  ) |>
+
+  fmt_currency(
+    columns = c(
+      Total_Revenue,
+      Average_Price
+    ),
+    currency = "USD",
+    decimals = 2
+  ) |>
+
+  fmt_percent(
+    columns = Revenue_Share,
+    decimals = 2
+  ) |>
+
+  data_color(
+    columns = Revenue_Share,
+    palette = c(
+      "#F5F1EB",
+      "#A89583"
+    )
+  ) |>
+
+  gtExtras::gt_plt_bar(
+    column = Revenue_Bar,
+    color = "#527A91",
+    scaled = TRUE,
+    labels = FALSE
+  ) |>
+
+  gtExtras::gt_plt_sparkline(
+    column = Monthly_Trend,
+    type = "default"
+  ) |>
+
+  tab_footnote(
+    footnote = "Each row in the original dataset represents one recorded pizza sale.",
+    locations = cells_column_labels(
+      columns = Units_Sold
+    )
+  ) |>
+
+  tab_footnote(
+    footnote = "Revenue share is calculated relative to total recorded revenue.",
+    locations = cells_column_labels(
+      columns = Revenue_Share
+    )
+  ) |>
+
+  tab_footnote(
+    footnote = "Sparklines show monthly revenue patterns in chronological order.",
+    locations = cells_column_labels(
+      columns = Monthly_Trend
+    )
+  ) |>
+
+  tab_source_note(
+    source_note = md(
+      "**Source:** pizzaplace dataset, gt R package."
+    )
+  ) |>
+
+  tab_source_note(
+    source_note = md(
+      "**Note:** Demonstration dataset; not actual Avenue Shabu sales data."
+    )
+  ) |>
+
+  tab_style(
+    style = cell_text(
+      weight = "bold",
+      color = "#705B49"
+    ),
+    locations = cells_stub()
+  ) |>
+
+  tab_options(
+    table.font.names = c(
+      "Arial",
+      "Helvetica"
+    ),
+    table.font.size = px(13),
+    heading.background.color = "#F5F1EB",
+    column_labels.background.color = "#F5F1EB",
+    data_row.padding = px(12),
+    table.width = pct(100)
+  )
+
+performance_table
+```
+
+As shown in @tbl-restaurant-performance,
+the table combines exact financial values,
+relative revenue contributions, and
+embedded visualizations.
+
+The bar charts make category revenue
+comparisons easier to recognize, while
+the sparklines provide information about
+monthly revenue patterns.
+
+## Key Performance Indicators
+
+```{r}
+#| label: overall-kpis
+
+total_revenue <- sum(
+  category_summary$Total_Revenue
+)
+
+total_units <- sum(
+  category_summary$Units_Sold
+)
+
+average_price <- total_revenue / total_units
+
+overall_kpis <- tibble(
+  Metric = c(
+    "Total Revenue",
+    "Units Sold",
+    "Average Unit Price"
+  ),
+  Value = c(
+    scales::dollar(total_revenue),
+    scales::comma(total_units),
+    scales::dollar(average_price)
+  )
+)
+
+overall_kpis |>
+  gt() |>
+  tab_header(
+    title = "Overall Restaurant Performance"
+  ) |>
+  cols_label(
+    Metric = "Performance Indicator",
+    Value = "Result"
+  ) |>
+  tab_options(
+    heading.background.color = "#F5F1EB"
+  )
+```
+
+## Interpretation of Results
+
+```{r}
+#| label: identify-results
+#| echo: false
+
+top_category <- category_summary |>
+  slice_max(
+    Total_Revenue,
+    n = 1,
+    with_ties = FALSE
+  )
+
+top_volume <- category_summary |>
+  slice_max(
+    Units_Sold,
+    n = 1,
+    with_ties = FALSE
+  )
+
+top_price <- category_summary |>
+  slice_max(
+    Average_Price,
+    n = 1,
+    with_ties = FALSE
+  )
+```
+
+::: {.callout-important}
+## Key Business Findings
+
+- **Total recorded revenue:**
+  `r scales::dollar(total_revenue)`
+
+- **Total units sold:**
+  `r scales::comma(total_units)`
+
+- **Highest-revenue category:**
+  `r top_category$Category`
+
+- **Revenue of the leading category:**
+  `r scales::dollar(top_category$Total_Revenue)`
+
+- **Highest-volume category:**
+  `r top_volume$Category`
+
+- **Highest average unit price:**
+  `r top_price$Category`
+
+These results are calculated directly
+from the dataset and automatically
+updated when the document is rendered.
+:::
+
+Revenue performance should be evaluated
+alongside sales volume and average price.
+
+A category with higher revenue does not
+necessarily have the highest profitability,
+because the dataset does not contain
+food costs or other operating expenses.[^1]
+
+[^1]: Revenue represents sales income
+    rather than profit. Profitability
+    assessment requires additional
+    information about costs.
+
+# Complementary Chart Visualization
+
+## Revenue by Product Category
+
+```{r}
+#| label: fig-category-revenue
+#| fig-cap: "Total revenue by pizza category"
+#| fig-width: 8
+#| fig-height: 4.5
+
+category_summary |>
+  ggplot(
+    aes(
+      x = Total_Revenue,
+      y = reorder(
+        Category,
+        Total_Revenue
+      )
+    )
+  ) +
+  geom_col(
+    fill = "#527A91",
+    width = 0.65
+  ) +
+  geom_text(
+    aes(
+      label = scales::dollar(
+        Total_Revenue,
+        accuracy = 1
+      )
+    ),
+    hjust = -0.1
+  ) +
+  scale_x_continuous(
+    labels = scales::label_dollar(),
+    expand = expansion(
+      mult = c(0, 0.25)
+    )
+  ) +
+  labs(
+    title = "Revenue by Product Category",
+    subtitle = "Restaurant sales demonstration",
+    x = "Total Revenue",
+    y = NULL
+  ) +
+  theme_minimal(base_size = 13)
+```
+
+@fig-category-revenue provides a quick
+visual comparison of revenue across
+product categories.
+
+However, the professional table provides
+additional information about units sold,
+average prices, revenue share, and
+monthly performance.
+
+This comparison demonstrates why charts
+and tables are complementary.
+
+# Application to My MSDM CEP
+
+## Value of the Table
+
+::: {.prompt}
+**Task 3:** Explain why the table is
+worth adding to your MSDM project
+written report or presentation slides.
+:::
+
+My MSDM CEP focuses on marketing and
+business performance analysis for
+Avenue Shabu.
+
+A professionally designed table could
+help communicate important analytical
+findings to restaurant management
+without requiring the audience to
+interpret raw statistical output.
+
+Although this demonstration uses pizza
+sales data, the same reporting approach
+could be adapted to the restaurant's
+actual business data.
+
+## Potential CEP Applications
+
+| Business Area | Performance Indicators |
+|:---|:---|
+| Restaurant Sales | Revenue, guest counts, average check |
+| Menu Performance | Units sold, revenue contribution |
+| Instagram Marketing | Views, likes, comments, engagement |
+| Influencer Marketing | Creator performance and content metrics |
+| Promotions | Promotional activity and sales performance |
+| Financial Performance | Food costs and contribution margins |
+
+For my analytical objective related
+to Instagram marketing, a similar
+table could summarize the performance
+of different influencer collaborations.
+
+The table could include:
+
+- Influencer name.
+- Number of posts.
+- Total views.
+- Likes and comments.
+- Engagement rate.
+- Monthly engagement trends.
+- Campaign expenditure, when available.
+
+Such a table would allow restaurant
+management to compare marketing
+activities using consistent metrics.
+
+## Managerial Benefits
+
+The main benefits of this reporting
+approach include:
+
+1. Providing precise business metrics.
+2. Making comparisons easier to interpret.
+3. Highlighting performance differences.
+4. Supporting marketing recommendations.
+5. Reducing the need for separate charts.
+6. Improving the reproducibility of reports.
+
+::: {.callout-note}
+## Interpretation Limitation
+
+Descriptive tables can identify
+performance differences and patterns,
+but they cannot independently establish
+the causal effect of a marketing activity
+on restaurant revenue.
+:::
+
+Additional statistical analysis would
+be necessary to evaluate relationships
+between marketing activities and
+business outcomes.
+
+# Table Design Techniques
+
+## Functions Implemented
+
+The following table summarizes the
+professional table-design functions
+used in this assignment.
+
+| Function | Purpose |
+|:---|:---|
+| `gt()` | Construct the table |
+| `tab_header()` | Add title and subtitle |
+| `tab_stubhead()` | Label the row heading |
+| `cols_label()` | Rename columns |
+| `tab_spanner()` | Group related columns |
+| `fmt_number()` | Format numerical values |
+| `fmt_currency()` | Format financial values |
+| `fmt_percent()` | Format percentages |
+| `data_color()` | Apply conditional colors |
+| `gt_plt_bar()` | Embed bar charts |
+| `gt_plt_sparkline()` | Embed trend charts |
+| `tab_footnote()` | Explain individual metrics |
+| `tab_source_note()` | Identify the data source |
+| `tab_style()` | Customize visual formatting |
+| `tab_options()` | Adjust table appearance |
+
+These functions provide a reproducible
+approach to creating professional
+business tables.
+
+# Personal Reflection
+
+This module helped me recognize that
+table design is an important component
+of data visualization.
+
+A professional table should not simply
+display all available information.
+
+Instead, it should prioritize metrics
+that are relevant to the research
+objective and intended audience.
+
+As someone interested in both design
+and marketing analytics, I appreciate
+the ability to combine visual aesthetics
+with accurate numerical reporting.
+
+The gt and gtExtras packages provide
+a useful connection between these
+two areas.
+
+In future projects, I would use these
+tools to prepare client reports,
+marketing dashboards, research
+summaries, and management presentations.
+
+# Conclusion
+
+This assignment demonstrates how
+professional tables can communicate
+restaurant performance through a
+combination of numerical information
+and embedded visualizations.
+
+The gt package provides a flexible
+framework for table construction,
+while gtExtras extends its visual
+capabilities.
+
+Together, these packages support
+reproducible and professional
+marketing analytics reporting.
+
+# References
+
+- [gt Package Documentation](https://gt.rstudio.com/)
+- [gt Function Reference](https://gt.rstudio.com/reference/index.html)
+- [gtExtras Documentation](https://jthomasmock.github.io/gtExtras/)
+- [Plotting with gtExtras](https://jthomasmock.github.io/gtExtras/articles/plotting-with-gtExtras.html)
+- [Quarto Documentation](https://quarto.org/)
+- [R for Data Science](https://r4ds.hadley.nz/)
+
+# Appendix
+
+## GitHub Repository
+
+[View GitHub Repository](https://github.com/qianzhucpp/case31)
+
+## GitHub Pages
+
+[View Published M05 Table Visualization Report](https://qianzhucpp.github.io/case31/M05-Table-Viz-Qian-Zhu.html)
+
+## Data Source
+
+The analysis uses the pizzaplace dataset
+included in the gt R package.
+
+The dataset is used for educational
+demonstration and does not contain
+confidential Avenue Shabu business data.
+
+## Software Information
+
+```{r}
+#| echo: false
+
+sessionInfo()
+```
