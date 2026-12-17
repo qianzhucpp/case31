@@ -1,0 +1,922 @@
+---
+title: "Reflection on Labelled Data in R"
+subtitle: "From Data Preparation to Marketing Insights"
+author: "Qian (Sandy) Zhu"
+institute: "IBM 6500 | Cal Poly Pomona"
+date: today
+format:
+  revealjs:
+    theme: serif
+    width: 1600
+    height: 900
+    footer: "W10 Reflection | Qian Zhu"
+    transition: slide
+    transition-speed: default
+    incremental: false
+    toc: true
+    toc-depth: 1
+    slide-number: true
+    scrollable: true
+    smaller: true
+    code-fold: false
+    code-overflow: wrap
+    number-sections: false
+    embed-resources: true
+editor: source
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+```{=html}
+<style>
+.reveal {
+  color: #333333;
+}
+.reveal h1, .reveal h2, .reveal h3 {
+  color: #705B49;
+  text-transform: none;
+}
+.reveal h2 {
+  border-bottom: 2px solid #DDD5CB;
+  padding-bottom: 15px;
+}
+.prompt {
+  background: #F5F1EB;
+  border-left: 5px solid #A89583;
+  padding: 18px;
+  margin-bottom: 25px;
+  font-size: 0.8em;
+}
+.highlight-box {
+  background: #F0EAE3;
+  border-radius: 12px;
+  padding: 25px;
+  margin: 15px 0;
+}
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.metric-card {
+  background: #F0EAE3;
+  border-radius: 12px;
+  padding: 25px;
+  text-align: center;
+}
+.metric-number {
+  display: block;
+  color: #705B49;
+  font-size: 2em;
+  font-weight: bold;
+}
+.reveal .footer {
+  color: #705B49;
+}
+.reveal .progress {
+  color: #A89583;
+}
+</style>
+```
+
+# Introduction
+
+## Learning Objectives
+
+This reflection summarizes my understanding of labelled data, exploratory data analysis, hypothesis testing, and data cleaning in R.
+
+It also connects these techniques to my MSDM Culminating Experience Project (CEP).
+
+::: {.incremental}
+
+- Understand labelled data imported from SPSS.
+- Recognize the importance of data preparation.
+- Apply exploratory data analysis.
+- Evaluate measurement quality.
+- Balance sample retention and response quality.
+- Connect statistical techniques to marketing research.
+
+:::
+
+::: {.notes}
+The purpose of this reflection is to connect technical knowledge with practical marketing research applications.
+:::
+
+# Prompt 1: Labelled Data and CEP Applications
+
+## What Is Labelled Data?
+
+::: {.prompt}
+In Step 1, you learned how to read SPSS data into RStudio and conduct EDA and hypothesis testing.
+
+What is labelled data? Does your MSDM CEP involve labelled data? Explain why or why not.
+:::
+
+Labelled data contain underlying values together with descriptive metadata that explain the meaning of variables or individual response categories.
+
+This format is commonly used in statistical software such as SPSS.
+
+For example, a survey response may be stored numerically as 1 or 2, while the associated value labels identify these responses as Yes and No.
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+### Variable Labels
+
+Describe the meaning of an entire variable.
+
+Example:
+
+`q27`: Currently has a credit union loan.
+
+:::
+
+::: {.column width="50%"}
+
+### Value Labels
+
+Describe the meaning of individual values.
+
+| Value | Label |
+|:---|:---|
+| 1 | Yes |
+| 2 | No |
+| 3 | No Answer |
+
+:::
+
+::::
+
+## Working with Labelled Data in R
+
+```{r}
+library(haven)
+
+loan_status <- labelled(
+  c(1, 2, 1, 2, 3),
+  labels = c(
+    Yes = 1,
+    No = 2,
+    "No Answer" = 3
+  ),
+  label = "Current loan status"
+)
+
+loan_status
+
+attr(loan_status, "label")
+
+attr(loan_status, "labels")
+```
+
+The example demonstrates how numeric values can retain meaningful descriptive information.
+
+The values are illustrative rather than actual survey records.
+
+## Converting Labelled Data
+
+```{r}
+as_factor(loan_status)
+
+as.numeric(loan_status)
+
+clean_loan_status <- ifelse(
+  as.numeric(loan_status) == 3,
+  NA_real_,
+  as.numeric(loan_status)
+)
+
+clean_loan_status
+```
+
+::: {.callout-important}
+Numeric codes do not automatically represent meaningful numerical quantities.
+
+For example, Yes = 1 and No = 2 should not be interpreted as a continuous measurement scale.
+:::
+
+## Does My CEP Involve Labelled Data?
+
+My MSDM Culminating Experience Project focuses on Avenue Shabu, a restaurant business.
+
+The project examines marketing activities and business performance using information from sources such as:
+
+- Instagram marketing metrics.
+- Influencer collaborations.
+- Restaurant sales records.
+- Promotional activities.
+- Operational information.
+
+Most of these data are numerical or categorical business records rather than SPSS-labelled survey variables.
+
+However, categorical information can benefit from the same principles used to manage labelled data.
+
+Examples include campaign categories, content types, promotional periods, and marketing channels.
+
+## CEP Data Structure
+
+| Variable | Data Type | Example |
+|:---|:---|:---|
+| Daily Sales | Numeric | Revenue |
+| Instagram Views | Numeric | Content views |
+| Likes | Numeric | Engagement count |
+| Comments | Numeric | Engagement count |
+| Content Type | Categorical | Reel, Story, Post |
+| Influencer Collaboration | Binary | Yes or No |
+| Promotion Status | Binary | Active or Inactive |
+| Date | Date | Observation date |
+
+Although my CEP does not primarily rely on SPSS-labelled data, documenting variable definitions and category meanings is essential for reproducible analysis.
+
+::: {.notes}
+My CEP uses business and marketing records. The concept of labelled data remains relevant because categorical variables need consistent definitions and coding.
+:::
+
+## Relevant Techniques for My CEP
+
+::: {.prompt}
+What techniques are relevant for your MSDM CEP? Please elaborate on how these approaches might help you address your AO for CEP.
+:::
+
+My analytical focus includes understanding the relationship between Instagram marketing activities and restaurant business performance.
+
+Several techniques from this module are relevant to this objective.
+
+::: {.incremental}
+
+- Exploratory data analysis.
+- Descriptive statistics.
+- Data visualization.
+- Correlation analysis.
+- Hypothesis testing.
+- Multiple regression.
+- Missing-data assessment.
+
+:::
+
+## Exploratory Data Analysis
+
+EDA helps researchers understand the characteristics of a dataset before conducting formal statistical tests.
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+### Relevant Marketing Metrics
+
+- Instagram views.
+- Likes and comments.
+- Influencer content.
+- Daily restaurant sales.
+- Promotional activities.
+
+:::
+
+::: {.column width="50%"}
+
+### Analytical Questions
+
+- Are there unusual engagement spikes?
+- Are observations missing?
+- Do marketing activities vary over time?
+- Are there potential seasonal patterns?
+- Are sales and marketing records aligned?
+
+:::
+
+::::
+
+EDA helps identify data limitations and potential patterns before specifying a regression model.
+
+## Illustrative EDA Visualization
+
+```{r}
+#| echo: true
+#| fig-width: 10
+#| fig-height: 4.5
+
+library(ggplot2)
+
+example_data <- data.frame(
+  Day = 1:7,
+  Views = c(
+    1200, 1500, 1100, 2800,
+    1900, 4200, 2500
+  )
+)
+
+ggplot(
+  example_data,
+  aes(x = Day, y = Views)
+) +
+  geom_line(
+    color = "#705B49",
+    linewidth = 1.2
+  ) +
+  geom_point(
+    color = "#A89583",
+    size = 4
+  ) +
+  labs(
+    title = "Illustrative Instagram View Trends",
+    x = "Day",
+    y = "Instagram Views"
+  ) +
+  theme_minimal(base_size = 16)
+```
+
+::: {.aside}
+The values are hypothetical and do not disclose confidential CEP data.
+:::
+
+## Hypothesis Testing and Regression
+
+A proposed analytical question is whether Instagram marketing activity is associated with restaurant sales.
+
+A possible regression specification is:
+
+$$
+Sales_t = \beta_0 +
+\beta_1 Instagram_t +
+\beta_2 Promotion_t +
+\beta_3 Weekend_t +
+\epsilon_t
+$$
+
+The model could help evaluate the association between Instagram marketing and daily sales while accounting for selected business conditions.
+
+```{r}
+#| eval: false
+
+model <- lm(
+  Daily_Sales ~
+    Instagram_Engagement +
+    Promotion +
+    Weekend,
+  data = cep_data
+)
+
+summary(model)
+
+confint(model)
+```
+
+This code illustrates a possible analytical approach rather than a completed CEP analysis.
+
+Observational regression results should not automatically be interpreted as causal marketing effects.
+
+# Prompt 2: Initial Data Cleaning
+
+## Initial Data Cleaning Process
+
+::: {.prompt}
+In Step 2, you saw the initial data cleaning process. Describe it and what lessons you got from it.
+:::
+
+The initial data cleaning process focused on understanding the structure and coding of the original Case 31 SPSS dataset.
+
+Before conducting statistical analysis, it was necessary to examine the questionnaire, variable definitions, response categories, and missing values.
+
+The process included:
+
+::: {.incremental}
+
+1. Importing the SPSS dataset into R.
+2. Inspecting dimensions and variable names.
+3. Reviewing variable and value labels.
+4. Identifying invalid or undocumented variables.
+5. Examining missing responses.
+6. Checking response distributions.
+7. Reverse-coding selected variables.
+
+:::
+
+## Original Case 31 Dataset
+
+:::: {.metric-grid}
+
+::: {.metric-card}
+[128]{.metric-number}
+
+Respondents
+:::
+
+::: {.metric-card}
+[34]{.metric-number}
+
+Original Variables
+:::
+
+::: {.metric-card}
+[32]{.metric-number}
+
+Questionnaire Variables
+:::
+
+::::
+
+The initial review identified two precomputed variables that were not adequately documented in the questionnaire.
+
+This highlighted the importance of understanding how variables were generated before including them in an analysis.
+
+## Importing and Inspecting SPSS Data
+
+```{r}
+#| eval: false
+
+library(haven)
+
+data <- read_sav(
+  "Case 31 Data_efcu_1.sav"
+)
+
+dim(data)
+
+names(data)
+
+str(data)
+
+attr(data$q27, "label")
+
+attr(data$q27, "labels")
+
+table(
+  data$q27,
+  useNA = "ifany"
+)
+```
+
+These functions help researchers understand the dataset before transforming or analyzing variables.
+
+The example code is not executed because this reflection is intended to be independently reproducible without the original SPSS file.
+
+## Missing Response Assessment
+
+Selected missing-response counts from my Case 31 data preparation are shown below.
+
+```{r}
+missing_summary <- data.frame(
+  Variable = c(
+    "Q7", "Q8", "Q12", "Q37"
+  ),
+  Missing = c(
+    10, 21, 22, 7
+  )
+)
+
+missing_summary$Percentage <-
+  missing_summary$Missing / 128 * 100
+
+knitr::kable(
+  missing_summary,
+  digits = 2
+)
+```
+
+These counts reflect responses identified as missing or non-substantive in the cleaned data.
+
+Missingness should be examined separately for each variable.
+
+Deleting every respondent with any missing value could unnecessarily reduce the usable sample.
+
+## Visualizing Missing Responses
+
+```{r}
+#| echo: false
+#| fig-width: 10
+#| fig-height: 5
+
+ggplot(
+  missing_summary,
+  aes(
+    x = reorder(Variable, Missing),
+    y = Missing
+  )
+) +
+  geom_col(
+    fill = "#A89583",
+    width = 0.65
+  ) +
+  geom_text(
+    aes(label = Missing),
+    hjust = -0.2,
+    size = 5
+  ) +
+  coord_flip() +
+  scale_y_continuous(
+    limits = c(0, 26)
+  ) +
+  labs(
+    title = "Selected Missing Responses in Case 31",
+    x = NULL,
+    y = "Number of Missing Responses"
+  ) +
+  theme_minimal(base_size = 16)
+```
+
+## Reverse Coding
+
+Reverse coding ensures that higher scores consistently represent the intended direction of a construct.
+
+For example, the original Q37 coding assigned lower numbers to more favorable credit union evaluations.
+
+| Original Coding | Evaluation | Revised Coding |
+|:---|:---|:---|
+| 1 | Excellent | 5 |
+| 2 | Good | 4 |
+| 3 | Average | 3 |
+| 4 | Poor | 2 |
+| 5 | Very Poor | 1 |
+
+```{r}
+original_rating <- c(
+  1, 2, 3, 4, 5
+)
+
+reversed_rating <- 6 - original_rating
+
+data.frame(
+  Original = original_rating,
+  Reversed = reversed_rating
+)
+```
+
+Non-substantive responses should be converted to missing values before applying the transformation.
+
+## Lessons from Initial Cleaning
+
+::: {.fragment}
+### Lesson 1: Understand the Codebook
+
+Numeric values must be interpreted using the questionnaire and variable labels.
+:::
+
+::: {.fragment}
+### Lesson 2: Missing Does Not Mean Zero
+
+Missing responses should not automatically be treated as negative responses or zero values.
+:::
+
+::: {.fragment}
+### Lesson 3: Maintain Consistent Direction
+
+Reverse coding improves interpretability when higher scores consistently represent more favorable evaluations.
+:::
+
+::: {.fragment}
+### Lesson 4: Document Every Transformation
+
+A reproducible workflow should explain why and how variables were modified.
+:::
+
+::: {.notes}
+Initial data cleaning is not simply removing missing observations. It requires understanding the meaning of the original responses and preserving their substantive interpretation.
+:::
+
+# Prompt 3: Next Phase of Data Cleaning
+
+## Advanced Data Preparation
+
+::: {.prompt}
+In Step 3, you saw the next phase of data cleaning. Describe it and what the key takeaways are.
+:::
+
+The next phase of data preparation focused on making the dataset suitable for specific research questions and statistical analyses.
+
+In my Case 31 work, this included:
+
+- Recoding categorical service-awareness variables.
+- Creating interpretable binary variables.
+- Evaluating multi-item constructs.
+- Conducting reliability analysis.
+- Examining factor structures.
+- Creating composite scores when justified.
+- Preparing analysis-specific complete cases.
+
+This phase goes beyond correcting individual values and considers whether the prepared variables are appropriate for the intended statistical models.
+
+## Evaluating Multi-Item Constructs
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+### Employee Proficiencies
+
+Measured using Q3-Q6:
+
+- Courtesy.
+- Helpfulness.
+- Professionalism.
+- Availability.
+
+The items demonstrated favorable reliability evidence in my previous analysis.
+
+:::
+
+::: {.column width="50%"}
+
+### Operational Effectiveness
+
+Represented by multiple operational and service-related items.
+
+The proposed measures demonstrated weaker reliability and measurement quality.
+
+Combining all items into one composite score was therefore not automatically appropriate.
+
+:::
+
+::::
+
+## Reliability and Validity
+
+The following results come from my subsequent Case 31 measurement-model assessment.
+
+| Measurement | Employee Proficiencies | Operational Effectiveness |
+|:---|:---|:---|
+| Cronbach's Alpha | .853 | .423 |
+| Composite Reliability | .916 | .693 |
+| AVE | .734 | .286 |
+
+::: {.callout-warning}
+Creating a composite score does not automatically improve measurement quality.
+
+Researchers should first examine whether the items provide defensible evidence of measuring a common construct.
+:::
+
+## Creating a Composite Variable
+
+```{r}
+#| eval: false
+
+data$Employee_Proficiency <-
+  rowMeans(
+    data[, c(
+      "q3", "q4", "q5", "q6"
+    )],
+    na.rm = FALSE
+  )
+
+summary(
+  data$Employee_Proficiency
+)
+```
+
+A composite score summarizes multiple indicators into one interpretable measure.
+
+However, the decision to create a composite should be supported by theory, reliability evidence, and factor analysis.
+
+The missing-data rule must also be documented.
+
+## Key Takeaways
+
+::: {.incremental}
+
+- Data preparation depends on the research objective.
+- Not every group of survey items should be combined.
+- Reliability does not guarantee validity.
+- Measurement decisions affect hypothesis testing.
+- Analysis-specific samples may be preferable to deleting incomplete respondents from the entire dataset.
+- Every transformation should be reproducible.
+
+:::
+
+# Prompt 4: Comparing the Two Approaches
+
+## Differences Between the Two Cleaning Phases
+
+::: {.prompt}
+What are the big differences between the two approaches and the impact on the final sample size and response quality?
+:::
+
+The initial phase focuses primarily on understanding and correcting the original data.
+
+The next phase focuses on preparing meaningful analytical variables and selecting observations appropriate for particular statistical procedures.
+
+| Dimension | Initial Cleaning | Advanced Preparation |
+|:---|:---|:---|
+| Main Objective | Correct and understand data | Prepare data for analysis |
+| Focus | Individual variables | Constructs and models |
+| Typical Tasks | Labels and missing values | Recoding and composite measures |
+| Quality Assessment | Valid response categories | Reliability and validity |
+| Sample Strategy | Preserve usable observations | Select analysis-specific samples |
+| Main Risk | Incorrect coding | Inappropriate measurement decisions |
+
+## Impact on Sample Size
+
+My Case 31 dataset retained 128 respondents after general cleaning.
+
+However, different statistical procedures required different sets of valid observations.
+
+```{r}
+sample_sizes <- data.frame(
+  Analysis = c(
+    "Original Dataset",
+    "Cleaned Dataset",
+    "Multiple Regression",
+    "Measurement Model",
+    "Integrated SEM"
+  ),
+  Sample_Size = c(
+    128, 128, 121, 106, 103
+  )
+)
+
+knitr::kable(sample_sizes)
+```
+
+The cleaned dataset contains 52 variables after adding recoded variables and a composite measure.
+
+The reduction in analytical sample size results from the variables required for each specific model and its missing-data approach.
+
+## Sample Retention
+
+```{r}
+#| echo: false
+#| fig-width: 11
+#| fig-height: 5
+
+sample_sizes$Analysis <- factor(
+  sample_sizes$Analysis,
+  levels = rev(sample_sizes$Analysis)
+)
+
+ggplot(
+  sample_sizes,
+  aes(
+    x = Analysis,
+    y = Sample_Size
+  )
+) +
+  geom_col(
+    fill = "#705B49",
+    width = 0.6
+  ) +
+  geom_text(
+    aes(label = Sample_Size),
+    hjust = -0.2,
+    size = 5
+  ) +
+  coord_flip() +
+  scale_y_continuous(
+    limits = c(0, 145)
+  ) +
+  labs(
+    title = "Sample Size Across Case 31 Analyses",
+    x = NULL,
+    y = "Number of Observations"
+  ) +
+  theme_minimal(base_size = 16)
+```
+
+::: {.aside}
+These are analysis-specific sample sizes, not successive stages of deleting respondents from the original dataset.
+:::
+
+## Sample Size Versus Data Quality
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+### Benefits of Sample Retention
+
+- Preserves statistical information.
+- Maintains statistical power.
+- Avoids unnecessary exclusion.
+- Supports more flexible analyses.
+
+:::
+
+::: {.column width="50%"}
+
+### Benefits of Appropriate Cleaning
+
+- Improves coding consistency.
+- Removes invalid response values.
+- Supports meaningful interpretation.
+- Reduces avoidable measurement errors.
+
+:::
+
+::::
+
+The goal is not simply to maximize sample size or remove as many observations as possible.
+
+Instead, researchers should balance data completeness, measurement quality, statistical assumptions, and the intended research question.
+
+Complete-case analysis may introduce selection bias when missingness is systematically related to respondent characteristics.
+
+## My Preferred Data Preparation Workflow
+
+```{mermaid}
+flowchart LR
+    A[Import Data] --> B[Inspect Labels]
+    B --> C[Review Missing Values]
+    C --> D[Recode Variables]
+    D --> E[Evaluate Measurement]
+    E --> F[Prepare Analysis Sample]
+    F --> G[Statistical Analysis]
+    G --> H[Business Insights]
+```
+
+This workflow provides a practical framework for future marketing research.
+
+The original dataset should be preserved, while all cleaning and analytical decisions should be documented in reproducible R code.
+
+# Personal Reflection
+
+## Applying These Lessons to My CEP
+
+This module helped me understand that data preparation is an essential part of marketing analytics.
+
+In my CEP, Instagram engagement data and restaurant sales data come from different sources and may have different reporting periods, variable definitions, and levels of completeness.
+
+Before conducting regression analysis, I need to ensure that these datasets are aligned appropriately.
+
+For example:
+
+- Marketing activities should be matched to the appropriate dates.
+- Missing engagement records should not automatically be treated as zero engagement.
+- Campaign categories should be defined consistently.
+- Unusual observations should be investigated rather than automatically removed.
+- Confidential client information should be protected.
+
+## My Main Learning Outcomes
+
+::: {.highlight-box}
+
+Data quality is not determined solely by the number of observations.
+
+It also depends on whether the variables are accurately coded, theoretically meaningful, and appropriate for the intended analysis.
+
+:::
+
+I now better understand the relationship between data preparation, measurement quality, and statistical interpretation.
+
+These skills are especially relevant to my future work in marketing analytics, where business data may come from multiple platforms and contain inconsistent definitions.
+
+# Conclusion
+
+## From Raw Data to Reliable Insights
+
+::: {.incremental}
+
+- Labelled data preserve important information about variable meaning.
+- Initial cleaning ensures coding accuracy.
+- Advanced preparation connects variables to research objectives.
+- Measurement quality should be assessed before hypothesis testing.
+- Sample retention must be balanced with analytical requirements.
+- Reproducible documentation supports credible marketing research.
+
+:::
+
+The most important lesson is that reliable business insights begin with thoughtful and transparent data preparation.
+
+# References
+
+## References and Learning Resources
+
+- Case 31: Employees Federal Credit Union. Course questionnaire and dataset.
+- [haven: Import and Export SPSS, Stata and SAS Files](https://haven.tidyverse.org/)
+- [R for Data Science](https://r4ds.hadley.nz/)
+- [Quarto RevealJS Documentation](https://quarto.org/docs/presentations/revealjs/)
+- [lavaan Documentation](https://lavaan.ugent.be/tutorial/)
+
+# Appendix
+
+## Reproducibility and Publication Links
+
+### GitHub Repository
+
+[View GitHub Repository](https://github.com/qianzhucpp/case31)
+
+### Published GitHub Pages
+
+[W10 Reflection on Labelled Data in R](https://qianzhucpp.github.io/case31/W10-Reflection-Labelled-Data-Qian-Zhu.html)
+
+### Technical Features Demonstrated
+
+- RevealJS presentation.
+- Custom CSS styling.
+- Incremental lists.
+- Manual fragments.
+- Column layouts.
+- Speaker notes.
+- Asides.
+- R-generated visualizations.
+- Mathematical equations.
+- Mermaid diagrams.
+- Slide numbers and transitions.
+- Clickable references.
+
+## Thank You
+
+**Qian (Sandy) Zhu**
+
+MS Digital Marketing
+
+Cal Poly Pomona
