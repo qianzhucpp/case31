@@ -1,0 +1,796 @@
+---
+title: "Case 31 - Data Preparation"
+subtitle: "Employees Federal Credit Union"
+author: "Qian Zhu"
+date: "December 16, 2026"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    embed-resources: true
+    code-fold: true
+execute:
+  warning: false
+  message: false
+editor: source
+---
+
+## Introduction
+
+This report presents a reproducible data preparation workflow for Case 31, Employees Federal Credit Union (EFCU).
+
+## Setup
+
+```{r}
+packages <- c(
+  "tidyverse",
+  "haven",
+  "labelled",
+  "janitor",
+  "sjPlot",
+  "psych",
+  "skimr",
+  "gt"
+)
+
+missing_packages <- setdiff(
+  packages,
+  rownames(installed.packages())
+)
+
+if (length(missing_packages) > 0) {
+  install.packages(missing_packages)
+}
+library(tidyverse)
+library(haven)
+library(labelled)
+library(janitor)
+library(sjPlot)
+library(psych)
+library(skimr)
+library(gt)
+```
+
+## Import and Inspect Data
+
+```{r}
+data_raw <- read_sav("Case 31 Data_efcu_1.sav")
+
+dim(data_raw)
+names(data_raw)
+glimpse(data_raw)
+```
+
+### Data Inspection
+
+```{r}
+#| label: inspect-data
+
+skimr::skim(data_raw)
+summary(data_raw)
+```
+
+### Missing Values
+
+```{r}
+#| label: missing-raw
+
+data_raw |>
+  summarise(across(everything(), \(x) sum(is.na(x)))) |>
+  pivot_longer(
+    everything(),
+    names_to = "Variable",
+    values_to = "Missing"
+  ) |>
+  filter(Missing > 0) |>
+  gt()
+```
+
+### Interpretation
+
+The original dataset contains 128 observations and 34 variables. Among these variables, 32 are questionnaire items, while OverallEmployeePerformace and employeeperformance appear to be previously computed measures.
+
+A variable label describes what a variable measures, while a value label explains the meaning of a specific numerical response code.
+
+Missing values are observed in q7, q8, and q37, with 10, 21, and 7 missing responses, respectively.
+
+## Data Dictionary
+
+```{r}
+#| label: data-dictionary
+
+make_dictionary <- function(df) {
+  tibble(
+    Variable = names(df),
+    Label = map_chr(
+      df, \(x) attr(x, "label") %||% ""
+    ),
+    Class = map_chr(df, \(x) class(x)[1]),
+    Distinct_Values = map_int(
+      df, \(x) n_distinct(x, na.rm = TRUE)
+    ),
+    Value_Labels = map_chr(
+      df,
+      \(x) {
+        labs <- attr(x, "labels")
+        if (is.null(labs)) {
+          ""
+        } else {
+          str_c(labs, " = ", names(labs), collapse = "; ")
+        }
+      }
+    )
+  )
+}
+
+data_dictionary <- make_dictionary(data_raw)
+
+data_dictionary |> gt()
+```
+
+### Measurement Scales and Metadata
+
+The employee evaluation items (q3–q6) have useful variable labels that describe employee courtesy, helpfulness, professionalism, and availability.
+
+However, some labels require improvement. In particular, q8 is incorrectly labelled as statement frequency. According to the original questionnaire, q8 measures members' perceptions of borrowing interest rates.
+
+The dataset contains different levels of measurement:
+
+-   Nominal: q11, q12, q27, and q38 represent categorical responses.
+-   Ordinal: q7, q8, q9, q10, and q37 contain ordered response categories.
+-   Approximately interval: the five-point agreement items q3–q6 and q30–q34 may be treated as approximately interval for reliability and factor analysis, although individual Likert-type items are technically ordinal.
+
+Value labels are particularly important for categorical variables because their numerical codes do not represent actual quantities. They are also necessary for identifying special responses such as No Opinion and No Answer.
+
+## Improving Variable and Value Labels
+
+The original data dictionary reveals several incomplete value labels. Agreement items lack intermediate response labels, awareness items lack the Unaware category, and yes/no items lack the No Answer category.
+
+The original dataset is preserved unchanged for reference.
+
+```{r}
+#| label: improve-metadata
+
+five_pt_likert <- c(
+  "Strongly Disagree" = 1,
+  "Disagree" = 2,
+  "Uncertain" = 3,
+  "Agree" = 4,
+  "Strongly Agree" = 5
+)
+
+data_labelled <- data_raw |>
+  mutate(
+    across(
+      c(q3:q6, q30:q34),
+      \(x) set_value_labels(x, five_pt_likert)
+    ),
+    across(
+      q13:q26,
+      \(x) add_value_labels(x, "Unaware" = 3)
+    ),
+    across(
+      c(q11, q12, q27, q38),
+      \(x) add_value_labels(x, "No Answer" = 3)
+    )
+  ) |>
+  set_variable_labels(
+    q3 = "Employee courtesy",
+    q4 = "Employee helpfulness",
+    q5 = "Employee professionalism",
+    q6 = "Employee availability",
+    q7 = "Perceived savings interest rates",
+    q8 = "Perceived borrowing interest rates",
+    q9 = "Statement frequency",
+    q10 = "Statement accuracy",
+    q11 = "Statement understandability",
+    q12 = "Account confidentiality",
+    q27 = "Currently has a credit union loan",
+    q30 = "Competitive loan rates",
+    q31 = "Financial information confidentiality",
+    q32 = "Prompt loan processing",
+    q33 = "Financial services meet member needs",
+    q34 = "Ease of loan applications",
+    q37 = "Overall credit union rating",
+    q38 = "Residence in headquarters area",
+    OverallEmployeePerformace = "Precomputed employee performance measure",
+    employeeperformance = "Precomputed employee performance measure"
+  ) |>
+  set_value_labels(
+    q37 = c(
+      "Excellent" = 1,
+      "Good" = 2,
+      "Average" = 3,
+      "Poor" = 4,
+      "Very Poor" = 5,
+      "No Opinion / No Answer" = 6
+    )
+  )
+
+make_dictionary(data_labelled) |> gt()
+```
+
+### Metadata Corrections
+
+The label for q8 was corrected from statement frequency to perceived borrowing interest rates based on Question 8 in Exhibit 31.1.
+
+Missing value labels were added according to the coding instructions in Exhibit 31.2. These corrections improve the accuracy, readability, and reproducibility of subsequent analyses.
+
+## Creating an Analysis Dataset
+
+```{r}
+#| label: analysis-copy
+
+data <- data_labelled |>
+  select(matches("^q\\d+$"))
+
+dim(data)
+names(data)
+```
+
+The two precomputed employee performance variables were excluded because their original calculation procedures are not documented.
+
+Constructing new measures directly from the questionnaire items allows the reliability and validity of each measure to be evaluated transparently.
+
+### Data Quality Checks
+
+```{r}
+#| label: quality-checks
+
+data |>
+  mutate(across(everything(), as.numeric)) |>
+  pivot_longer(
+    everything(),
+    names_to = "Variable"
+  ) |>
+  summarise(
+    Observed_Values = str_c(
+      sort(unique(value[!is.na(value)])),
+      collapse = ", "
+    ),
+    Missing = sum(is.na(value)),
+    Percent_Missing = round(
+      mean(is.na(value)) * 100, 1
+    ),
+    .by = Variable
+  ) |>
+  gt()
+```
+
+The observed response codes are consistent with the coding instructions in Exhibit 31.2. However, special response categories must be treated as missing values rather than substantive ratings.
+
+## Missing Values and Reverse Coding
+
+### Special Response Codes
+
+Responses such as No Opinion and No Answer do not represent substantive evaluations and should be treated as missing values.
+
+```{r}
+#| label: recode-missing
+
+data |>
+  summarise(
+    across(c(q7, q8, q37),
+           \(x) sum(x == 6, na.rm = TRUE))
+  )
+
+data <- data |>
+  mutate(
+    across(c(q7, q8, q37), \(x) na_if(x, 6)),
+    across(c(q11, q12, q27, q38), \(x) na_if(x, 3))
+  )
+
+data |>
+  summarise(
+    across(everything(), \(x) sum(is.na(x)))
+  ) |>
+  pivot_longer(
+    everything(),
+    names_to = "Variable",
+    values_to = "Missing"
+  ) |>
+  filter(Missing > 0) |>
+  gt()
+```
+
+The original SPSS import already converted the special missing codes in q7, q8, and q37 into NA values. The additional recoding ensures that any remaining No Opinion or No Answer responses are excluded from substantive analyses.
+
+### Reverse Coding
+
+Reverse coding is used to make the numerical direction of selected response scales easier to interpret.
+
+For five-point scales, the transformation is 6 minus the original value. For the four-point statement accuracy scale, the transformation is 5 minus the original value.
+
+```{r}
+#| label: reverse-code
+
+rate_labels <- c(
+  "Very Low" = 1,
+  "Low" = 2,
+  "Average" = 3,
+  "High" = 4,
+  "Very High" = 5
+)
+
+data <- data |>
+  mutate(
+    q7r = 6 - as.numeric(q7),
+    q8r = 6 - as.numeric(q8),
+    q10r = 5 - as.numeric(q10),
+    q37r = 6 - as.numeric(q37)
+  ) |>
+  set_variable_labels(
+    q7r = "Savings interest rates: higher score means higher rates",
+    q8r = "Borrowing interest rates: higher score means higher rates",
+    q10r = "Statement accuracy: higher score means better accuracy",
+    q37r = "Overall rating: higher score means better performance"
+  ) |>
+  set_value_labels(
+    q7r = rate_labels,
+    q8r = rate_labels,
+    q10r = c(
+      "Poor" = 1,
+      "Fair" = 2,
+      "Good" = 3,
+      "Excellent" = 4
+    ),
+    q37r = c(
+      "Very Poor" = 1,
+      "Poor" = 2,
+      "Average" = 3,
+      "Good" = 4,
+      "Excellent" = 5
+    )
+  )
+```
+
+Higher reversed values indicate higher perceived interest rates for q7r and q8r, and better evaluations for q10r and q37r.
+
+However, higher borrowing rates are not necessarily more favorable to members. Therefore, q8r should be interpreted as perceived rate magnitude rather than satisfaction.
+
+### Variables That Should Not Be Automatically Reversed
+
+Question 9 measures statement frequency. The most favorable response is About Right, which is located in the middle of the response scale. A simple reversal would not produce a meaningful satisfaction measure.
+
+Instead, a binary indicator can distinguish members who consider the frequency appropriate from those who do not.
+
+```{r}
+#| label: frequency-indicator
+
+data <- data |>
+  mutate(
+    q9_about_right = case_when(
+      is.na(q9) ~ NA_real_,
+      q9 == 3 ~ 1,
+      TRUE ~ 0
+    )
+  ) |>
+  set_variable_labels(
+    q9_about_right = "Statement frequency is about right"
+  ) |>
+  set_value_labels(
+    q9_about_right = c(
+      "Not About Right" = 0,
+      "About Right" = 1
+    )
+  )
+
+data |> count(q9_about_right)
+```
+
+Questions 13 through 26 measure awareness and usage of different financial products. These categories should generally be summarized using frequencies, percentages, awareness rates, and usage rates rather than averaged into a single satisfaction score.
+
+### Awareness Items as Ordinal Variables
+
+If awareness and usage are treated as an ordered progression, the items can be reverse-coded so that higher values indicate greater awareness and usage.
+
+```{r}
+#| label: awareness-recoding
+
+data <- data |>
+  mutate(
+    across(
+      q13:q26,
+      \(x) {
+        haven::labelled(
+          4 - as.numeric(x),
+          labels = c(
+            "Unaware" = 1,
+            "Aware but Have Not Used" = 2,
+            "Aware and Have Used" = 3
+          ),
+          label = paste(
+            attr(x, "label"),
+            "(ordinal awareness and usage)"
+          )
+        )
+      },
+      .names = "{.col}r"
+    )
+  )
+
+data |> count(q13, q13r)
+data |> count(q26, q26r)
+```
+
+The original variables are retained. The reversed awareness variables are created for analyses that explicitly assume an ordinal progression, rather than assuming equal distances between response categories.
+
+### Verification of Recoding
+
+```{r}
+#| label: verify-recoding
+
+data |> count(q7, q7r)
+data |> count(q8, q8r)
+data |> count(q10, q10r)
+data |> count(q37, q37r)
+
+stopifnot(
+  all(data$q7r == 6 - data$q7, na.rm = TRUE),
+  all(data$q8r == 6 - data$q8, na.rm = TRUE),
+  all(data$q10r == 5 - data$q10, na.rm = TRUE),
+  all(data$q37r == 6 - data$q37, na.rm = TRUE),
+  identical(is.na(data$q7), is.na(data$q7r)),
+  identical(is.na(data$q8), is.na(data$q8r)),
+  identical(is.na(data$q10), is.na(data$q10r)),
+  identical(is.na(data$q37), is.na(data$q37r))
+)
+```
+
+The cross-tabulations verify that the original and reversed response codes correspond correctly and that missing values remain missing.
+
+## Evaluation of Candidate Multi-Item Measures
+
+Two candidate measures are evaluated using Cronbach's alpha and one-factor analysis.
+
+### Employee Proficiency
+
+Employee proficiency is measured using four questionnaire items:
+
+-   q3: Employee courtesy
+-   q4: Employee helpfulness
+-   q5: Employee professionalism
+-   q6: Employee availability
+
+```{r}
+#| label: employee-reliability
+
+employee_items <- data |>
+  select(q3:q6) |>
+  mutate(across(everything(), as.numeric))
+
+employee_alpha <- psych::alpha(employee_items)
+
+employee_alpha$total
+employee_alpha$item.stats
+employee_alpha$alpha.drop
+```
+
+```{r}
+#| label: employee-factor-analysis
+
+employee_fa <- psych::fa(
+  employee_items,
+  nfactors = 1,
+  rotate = "none",
+  fm = "minres"
+)
+
+employee_fa
+employee_fa$loadings
+employee_fa$communality
+```
+
+### Operational Effectiveness
+
+Operational effectiveness is evaluated using five questionnaire items:
+
+-   q30: Competitive loan rates
+-   q31: Financial information confidentiality
+-   q32: Prompt loan processing
+-   q33: Financial services meet member needs
+-   q34: Ease of loan applications
+
+```{r}
+#| label: operations-reliability
+
+operations_items <- data |>
+  select(q30:q34) |>
+  mutate(across(everything(), as.numeric))
+
+operations_alpha <- psych::alpha(operations_items)
+
+operations_alpha$total
+operations_alpha$item.stats
+operations_alpha$alpha.drop
+```
+
+```{r}
+#| label: operations-factor-analysis
+
+operations_fa <- psych::fa(
+  operations_items,
+  nfactors = 1,
+  rotate = "none",
+  fm = "minres"
+)
+
+operations_fa
+operations_fa$loadings
+operations_fa$communality
+```
+
+### Reliability and Factor Analysis
+
+```{r}
+#| label: complete-measure-analysis
+
+employee_items <- data |>
+  select(q3:q6) |>
+  mutate(across(everything(), as.numeric))
+
+operations_items <- data |>
+  select(q30:q34) |>
+  mutate(across(everything(), as.numeric))
+
+employee_alpha <- psych::alpha(employee_items)
+
+operations_alpha <- psych::alpha(operations_items)
+
+employee_fa <- psych::fa(
+  employee_items,
+  nfactors = 1,
+  rotate = "none",
+  fm = "minres"
+)
+
+operations_fa <- psych::fa(
+  operations_items,
+  nfactors = 1,
+  rotate = "none",
+  fm = "minres"
+)
+
+employee_alpha$total
+employee_alpha$item.stats
+employee_fa$loadings
+
+operations_alpha$total
+operations_alpha$item.stats
+operations_fa$loadings
+```
+
+### Comparison of Candidate Measures
+
+```{r}
+#| label: reliability-comparison
+
+reliability_summary <- tibble(
+  Measure = c(
+    "Employee Proficiency",
+    "Operational Effectiveness"
+  ),
+  Items = c(4, 5),
+  Cronbach_Alpha = c(
+    employee_alpha$total$raw_alpha,
+    operations_alpha$total$raw_alpha
+  ),
+  Factor_Variance = c(
+    sum(employee_fa$communality) / 4,
+    sum(operations_fa$communality) / 5
+  )
+)
+
+reliability_summary |>
+  gt() |>
+  fmt_number(
+    columns = Cronbach_Alpha,
+    decimals = 3
+  ) |>
+  fmt_percent(
+    columns = Factor_Variance,
+    decimals = 1
+  )
+```
+
+```{r}
+#| label: factor-loadings-plot
+#| fig-width: 8
+#| fig-height: 5
+
+factor_results <- bind_rows(
+  tibble(
+    Item = names(employee_items),
+    Loading = as.numeric(employee_fa$loadings[, 1]),
+    Measure = "Employee Proficiency"
+  ),
+  tibble(
+    Item = names(operations_items),
+    Loading = as.numeric(operations_fa$loadings[, 1]),
+    Measure = "Operational Effectiveness"
+  )
+)
+
+ggplot(
+  factor_results,
+  aes(x = Item, y = Loading, fill = Measure)
+) +
+  geom_col(show.legend = FALSE) +
+  geom_hline(
+    yintercept = 0.4,
+    linetype = "dashed",
+    color = "gray40"
+  ) +
+  facet_wrap(~Measure, scales = "free_x") +
+  scale_fill_manual(
+    values = c("#527A91", "#C49A6C")
+  ) +
+  labs(
+    title = "One-Factor Loadings",
+    subtitle = "Comparison of candidate multi-item measures",
+    x = "Questionnaire Item",
+    y = "Factor Loading"
+  ) +
+  theme_minimal()
+```
+
+### Interpretation of Employee Proficiency
+
+The employee proficiency measure demonstrates strong internal consistency, with an estimated Cronbach's alpha of approximately 0.87.
+
+The corrected item-total correlations are positive and relatively strong, suggesting that all four items contribute to the measure. The factor loadings range from approximately 0.72 to 0.92, and the common factor explains approximately 63% of the total item variance.
+
+The items are also conceptually related because they evaluate different aspects of employee proficiency.
+
+Although some global model-fit statistics suggest limitations in the one-factor solution, the reliability, factor loadings, and substantive meaning provide reasonable preliminary support for constructing an employee proficiency index.
+
+### Interpretation of Operational Effectiveness
+
+The operational effectiveness measure has an estimated Cronbach's alpha of approximately 0.54, indicating relatively weak internal consistency.
+
+Several corrected item-total correlations are weak, and the factor loadings vary considerably. The common factor explains approximately 23% of the total item variance.
+
+The questionnaire items address different aspects of operations, including loan rates, confidentiality, processing speed, service adequacy, and application simplicity.
+
+All items are positively worded, so reversing their scores is not an appropriate solution to the weak reliability.
+
+Therefore, I recommend retaining these variables as separate measures rather than combining them into a single operational effectiveness index.
+
+## Index Construction
+
+Based on the reliability results, factor analysis, and substantive interpretation of the questionnaire items, an employee proficiency index is created.
+
+The operational effectiveness items are retained individually because the statistical evidence does not sufficiently support a combined measure.
+
+```{r}
+#| label: create-index
+
+data <- data |>
+  mutate(
+    employee_proficiency_index =
+      rowMeans(
+        pick(q3:q6),
+        na.rm = TRUE
+      ),
+    employee_proficiency_index =
+      if_else(
+        is.nan(employee_proficiency_index),
+        NA_real_,
+        employee_proficiency_index
+      )
+  ) |>
+  set_variable_labels(
+    employee_proficiency_index =
+      "Mean employee proficiency score based on q3-q6"
+  )
+
+summary(data$employee_proficiency_index)
+```
+
+```{r}
+#| label: index-distribution
+#| fig-width: 8
+#| fig-height: 4
+
+ggplot(
+  data,
+  aes(x = employee_proficiency_index)
+) +
+  geom_histogram(
+    binwidth = 0.25,
+    fill = "#527A91",
+    color = "white"
+  ) +
+  labs(
+    title = "Distribution of Employee Proficiency",
+    x = "Employee Proficiency Index",
+    y = "Number of Respondents"
+  ) +
+  theme_minimal()
+```
+
+The employee proficiency index remains on the original five-point response scale, making it straightforward to interpret. Higher scores indicate more favorable evaluations of credit union employees.
+
+## Data Preparation Narrative
+
+::: callout-note
+## Summary of Data Preparation Decisions
+
+The original SPSS dataset was imported using the haven package in R. The dataset contained 128 observations and 34 variables.
+
+A data dictionary was created to examine variable labels, value labels, measurement levels, and distinct response codes. Several incomplete labels were corrected using the original questionnaire and Exhibit 31.2.
+
+The label for q8 was corrected to perceived borrowing interest rates. Missing agreement-scale labels, awareness categories, and No Answer labels were also added.
+
+The two precomputed employee performance variables were excluded from the analysis dataset because their original construction procedures were not documented.
+
+Special response codes representing No Opinion and No Answer were treated as missing values. The original dataset was preserved unchanged.
+
+Questions 7, 8, 10, and 37 were reverse-coded. Question 9 was retained in its original form, and an additional binary indicator was created to identify respondents who considered statement frequency appropriate.
+
+Questions 13 through 26 were retained as categorical variables, with additional reversed versions created for analyses that assume an ordinal awareness and usage progression.
+
+Reliability and one-factor analyses supported the preliminary construction of an employee proficiency index. However, the operational effectiveness items demonstrated weak internal consistency and were retained as separate variables.
+
+The cleaned dataset provides a documented and reproducible foundation for subsequent descriptive statistics, hypothesis testing, and multivariate analysis.
+:::
+
+### Limitations
+
+The dataset represents a relatively small sample of credit union members. The original case narrative reports 123 usable returned questionnaires, whereas the supplied SPSS dataset contains 128 observations. This discrepancy cannot be resolved using the available information and is therefore documented rather than corrected arbitrarily.
+
+Individual Likert-type responses are ordinal, although they are treated as approximately interval for the preliminary reliability and factor analyses.
+
+The one-factor analyses provide initial evidence rather than definitive confirmation of construct validity. Further measurement model assessment is recommended.
+
+Missing responses and the absence of several original questionnaire items may also limit subsequent analyses.
+
+## Final Data Dictionary
+
+```{r}
+#| label: final-dictionary
+
+final_dictionary <- make_dictionary(data)
+
+final_dictionary |> gt()
+
+dim(data)
+```
+
+## Export Cleaned Dataset
+
+```{r}
+#| label: export-cleaned-data
+
+haven::write_sav(
+  data,
+  "Case31_QZ_cleaned.sav"
+)
+
+stopifnot(
+  file.exists("Case31_QZ_cleaned.sav")
+)
+
+file.info("Case31_QZ_cleaned.sav")$size
+```
+
+The cleaned SPSS dataset is saved as Case31_QZ_cleaned.sav for use in subsequent Case 31 assignments.
+
+## References
+
+-   Case 31: Employees Federal Credit Union.
+-   Case Exhibit 31.1: EFCU Member Opinion Survey.
+-   Case Exhibit 31.2: Codes for Questionnaire.
+-   [Course Data Preparation Instructions](https://jaejungca.github.io/case31/IC-M08-Data-Preparation-Case-31-R.html)
+
+## Appendix
+
+### GitHub Pages
+
+[View Published Data Preparation Report](https://qianzhucpp.github.io/case31/IC10-2-1-Data-Preparation-Case31.html)
+
+### GitHub Repository
+
+[View Case 31 GitHub Repository](https://github.com/qianzhucpp/case31)
